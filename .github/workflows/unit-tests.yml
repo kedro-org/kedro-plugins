@@ -49,6 +49,10 @@ jobs:
           uv pip uninstall -y triton || true
       - name: Run unit tests for Linux / kedro-datasets
         if: inputs.os != 'windows-latest' && inputs.plugin == 'kedro-datasets'
+        # The ibis and Snowpark tests are skipped on Python 3.15, because their dependencies
+        # can't be installed there yet, so 100% coverage is only enforced on older versions.
+        env:
+          PYTEST_ADDOPTS: ${{ inputs.python-version == '3.15' && '--cov-fail-under=0' || '' }}
         run: make dataset-tests
       - name: Run unit tests for Windows / kedro-datasets / no spark parallel
         if: inputs.os == 'windows-latest' && inputs.plugin == 'kedro-datasets'

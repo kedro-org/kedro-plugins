@@ -1,3 +1,7 @@
+---
+description: "Single-page cheatsheet for LLMs and coding agents: installation extras, catalog configuration, common arguments, choosing a dataset, and common errors with fixes."
+---
+
 # Kedro-Datasets for LLMs
 
 This page is a single-file cheatsheet for LLMs and coding agents. It covers what an agent needs to pick, install, and configure a Kedro-Datasets dataset in one pass, and links to the API reference for everything else. Each dataset's API page lists its arguments and has YAML and Python examples; this page does not repeat them.

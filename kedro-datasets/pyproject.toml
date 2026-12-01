@@ -258,7 +258,7 @@ safetensors = ["kedro-datasets[safetensors-safetensorsdataset]"]
 video-videodataset = ["opencv-python~=4.13.0.92"]
 video = ["kedro-datasets[video-videodataset]"]
 
-weaviate-dataset = ["weaviate-client>=4.0"]
+weaviate-dataset = ["weaviate-client>=4.4.0"]  # uv can otherwise fall back to the 4.4b6 pre-release, which fails to import
 weaviate = ["kedro-datasets[weaviate-dataset]"]
 
 # Docs requirements
@@ -378,7 +378,7 @@ lint = [
 
 # Experimental dataset requirements
 experimental = [
-    "weaviate-client>=4.0",
+    "weaviate-client>=4.4.0",  # uv can otherwise fall back to the 4.4b6 pre-release, which fails to import
     "faiss-cpu; python_version < '3.15' or platform_system != 'Windows'",
     "langchain-openai",
     "langchain-cohere",
@@ -406,7 +406,7 @@ experimental = [
 ]
 
 experimental_test = [
-    "weaviate-client>=4.0",
+    "weaviate-client>=4.4.0",  # uv can otherwise fall back to the 4.4b6 pre-release, which fails to import
     "faiss-cpu; python_version < '3.15' or platform_system != 'Windows'",
     "delta-spark>=1.0, <3.0; python_version <= '3.11'",
     "delta-spark>=4.0, <4.1; python_version >= '3.12'",
@@ -451,8 +451,8 @@ experimental_test = [
     # scipy is pulled transitively which has no cp314 wheel and
     # fails to build from source in CI 1.16.0 is the first release with cp314 wheels.
     "scipy>=1.16.0; python_version >= '3.14'",
-    # grpcio 1.84.0 is the first release with cp315 wheels. Newer weaviate-client releases
-    # cap grpcio<1.80, so this selects an older weaviate-client instead of building grpcio.
+    # grpcio 1.84.0 is the first release with cp315 wheels. Some weaviate-client releases
+    # cap grpcio<1.80, so without this pin uv could pick one of those and build grpcio.
     "grpcio>=1.84.0; python_version >= '3.15'",
 ]
 

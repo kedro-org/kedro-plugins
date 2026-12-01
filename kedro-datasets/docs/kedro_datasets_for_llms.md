@@ -22,10 +22,10 @@ Kedro-Datasets is the package of dataset classes that the Kedro [Data Catalog](h
 
 There are two packages in the same distribution:
 
-| Package                       | Contents                                                                                       | Stability                                                            |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `kedro_datasets`              | [Core datasets](index.md), maintained by the Kedro team                                        | Follows semantic versioning                                          |
-| `kedro_datasets_experimental` | [Experimental datasets](api/kedro_datasets_experimental/index.md), mostly community-contributed | May change or be removed in any release, without a deprecation cycle |
+Package                       | Contents                                                                                       | Stability
+----------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------
+`kedro_datasets`              | [Core datasets](index.md), maintained by the Kedro team                                        | Follows semantic versioning
+`kedro_datasets_experimental` | [Experimental datasets](api/kedro_datasets_experimental/index.md), mostly community-contributed | May change or be removed in any release, without a deprecation cycle
 
 ## Install
 
@@ -69,14 +69,14 @@ climate:
 
 Most file-based datasets accept the same arguments. Check each dataset's API page, because some datasets have a different set:
 
-| Argument                   | Purpose                                                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `filepath`                 | Path to the data. A protocol prefix, such as `s3://`, `gs://` or `abfs://`, selects the [`fsspec`](https://filesystem-spec.readthedocs.io/) filesystem. With no prefix, the path is local. |
-| `load_args`, `save_args`   | Keyword arguments passed to the underlying library's read and write functions, for example `pandas.read_csv` and `DataFrame.to_csv`.            |
-| `credentials`              | Credentials for the filesystem or service. In YAML, give the name of a key in `credentials.yml`, not the secret itself.                         |
-| `fs_args`                  | Arguments for the `fsspec` filesystem constructor. `open_args_load` and `open_args_save` go to the filesystem's `open()` call.                   |
-| `versioned` (YAML only)    | `true` saves each run to a new timestamped path and loads the latest version. Versioned datasets take a `version` argument in Python instead.   |
-| `metadata`                 | Free-form metadata. Kedro ignores it; plugins such as Kedro-Viz read it.                                                                         |
+Argument                   | Purpose
+-------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------
+`filepath`                 | Path to the data. A protocol prefix, such as `s3://`, `gs://` or `abfs://`, selects the [`fsspec`](https://filesystem-spec.readthedocs.io/) filesystem. With no prefix, the path is local.
+`load_args`, `save_args`   | Keyword arguments passed to the underlying library's read and write functions, for example `pandas.read_csv` and `DataFrame.to_csv`.
+`credentials`              | Credentials for the filesystem or service. In YAML, give the name of a key in `credentials.yml`, not the secret itself.
+`fs_args`                  | Arguments for the `fsspec` filesystem constructor. `open_args_load` and `open_args_save` go to the filesystem's `open()` call.
+`versioned` (YAML only)    | `true` saves each run to a new timestamped path and loads the latest version. Versioned datasets take a `version` argument in Python instead.
+`metadata`                 | Free-form metadata. Kedro ignores it; plugins such as Kedro-Viz read it.
 
 Database and service datasets take connection details instead of `filepath`. For example, `pandas.SQLTableDataset` takes `table_name` and a `credentials` entry with a `con` connection string. To load or save a folder of files with one dataset type, use [`partitions.PartitionedDataset`](api/kedro_datasets/partitions.PartitionedDataset.md), which takes `path` and an inner `dataset` instead of `filepath`.
 
@@ -99,19 +99,19 @@ Inside a project, load datasets through the catalog instead, for example `catalo
 
 ## Choose a dataset
 
-| Data                                                  | Datasets                                                                                                                                                                             |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tabular files with pandas                             | `pandas.CSVDataset`, `pandas.ParquetDataset`, `pandas.ExcelDataset`, `pandas.JSONDataset`, `pandas.FeatherDataset`, `pandas.HDFDataset`, `pandas.XMLDataset`, `pandas.GenericDataset` |
-| Tabular files with polars                             | `polars.CSVDataset`, `polars.EagerPolarsDataset` (loads a `DataFrame`), `polars.LazyPolarsDataset` (loads a `LazyFrame`)                                                             |
-| Spark                                                 | `spark.SparkDataset`, `spark.SparkDatasetV2` (Spark Connect and Databricks Connect), `spark.SparkHiveDataset`, `spark.SparkJDBCDataset`, `spark.DeltaTableDataset`, `spark.SparkStreamingDataset` |
-| SQL databases                                         | `pandas.SQLTableDataset`, `pandas.SQLQueryDataset` (load only), `ibis.TableDataset`                                                                                                  |
-| Cloud warehouses and tables                           | `pandas.GBQTableDataset`, `pandas.GBQQueryDataset` (load only), `spark.GBQQueryDataset` (load only), `snowflake.SnowparkTableDataset`, `databricks.ManagedTableDataset`, `pandas.DeltaTableDataset` |
-| Python objects and models                             | `pickle.PickleDataset`, `tensorflow.TensorFlowModelDataset`                                                                                                                          |
-| Configuration and text                                | `json.JSONDataset`, `yaml.YAMLDataset`, `text.TextDataset`                                                                                                                           |
-| Plots and images                                      | `matplotlib.MatplotlibDataset`, `plotly.PlotlyDataset`, `plotly.JSONDataset`, `plotly.HTMLDataset`, `holoviews.HoloviewsWriter`, `pillow.ImageDataset`                               |
-| Many files in a folder                                | `partitions.PartitionedDataset`, `partitions.IncrementalDataset` (loads only partitions added since the last checkpoint)                                                              |
-| Hugging Face                                          | `huggingface.HFDataset` (Hub datasets), `huggingface.ArrowDataset`, `huggingface.ParquetDataset`, `huggingface.CSVDataset`, `huggingface.JSONDataset`, `huggingface.HFTransformerPipelineDataset` |
-| LLM clients (load only)                               | `langchain.ChatOpenAIDataset`, `langchain.ChatAnthropicDataset`, `langchain.ChatCohereDataset`, `langchain.OpenAIEmbeddingsDataset`                                                  |
+Data                                                  | Datasets
+----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Tabular files with pandas                             | `pandas.CSVDataset`, `pandas.ParquetDataset`, `pandas.ExcelDataset`, `pandas.JSONDataset`, `pandas.FeatherDataset`, `pandas.HDFDataset`, `pandas.XMLDataset`, `pandas.GenericDataset`
+Tabular files with polars                             | `polars.CSVDataset`, `polars.EagerPolarsDataset` (loads a `DataFrame`), `polars.LazyPolarsDataset` (loads a `LazyFrame`)
+Spark                                                 | `spark.SparkDataset`, `spark.SparkDatasetV2` (Spark Connect and Databricks Connect), `spark.SparkHiveDataset`, `spark.SparkJDBCDataset`, `spark.DeltaTableDataset`, `spark.SparkStreamingDataset`
+SQL databases                                         | `pandas.SQLTableDataset`, `pandas.SQLQueryDataset` (load only), `ibis.TableDataset`
+Cloud warehouses and tables                           | `pandas.GBQTableDataset`, `pandas.GBQQueryDataset` (load only), `spark.GBQQueryDataset` (load only), `snowflake.SnowparkTableDataset`, `databricks.ManagedTableDataset`, `pandas.DeltaTableDataset`
+Python objects and models                             | `pickle.PickleDataset`, `tensorflow.TensorFlowModelDataset`
+Configuration and text                                | `json.JSONDataset`, `yaml.YAMLDataset`, `text.TextDataset`
+Plots and images                                      | `matplotlib.MatplotlibDataset`, `plotly.PlotlyDataset`, `plotly.JSONDataset`, `plotly.HTMLDataset`, `holoviews.HoloviewsWriter`, `pillow.ImageDataset`
+Many files in a folder                                | `partitions.PartitionedDataset`, `partitions.IncrementalDataset` (loads only partitions added since the last checkpoint)
+Hugging Face                                          | `huggingface.HFDataset` (Hub datasets), `huggingface.ArrowDataset`, `huggingface.ParquetDataset`, `huggingface.CSVDataset`, `huggingface.JSONDataset`, `huggingface.HFTransformerPipelineDataset`
+LLM clients (load only)                               | `langchain.ChatOpenAIDataset`, `langchain.ChatAnthropicDataset`, `langchain.ChatCohereDataset`, `langchain.OpenAIEmbeddingsDataset`
 
 [`llms.txt`](llms.txt) lists every dataset, including the experimental ones, such as vector stores, prompt and trace datasets for Langfuse and Opik, PDF, video, and NetCDF.
 
@@ -128,15 +128,15 @@ Inside a project, load datasets through the catalog instead, for example `catalo
 
 ## Top errors and fixes
 
-| Error                                                                                                        | Cause                                                                                                  | Fix                                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DatasetError: An exception occurred when parsing config for dataset '<name>': Class '<type>' not found, is this a typo?` | The `type` is misspelled, an experimental dataset is missing its `kedro_datasets_experimental.` prefix, or `kedro-datasets` is not installed. | Check the class name against [`llms.txt`](llms.txt), use the full path for experimental datasets, and install `kedro-datasets`.                                       |
-| `... Please see the documentation on how to install relevant dependencies for kedro_datasets.<group>.<Class>` | The class exists, but the libraries it imports are not installed.                                       | Install the dataset's extra, for example `pip install "kedro-datasets[pandas-parquetdataset]"`.                                                                        |
-| `DatasetError: ... Dataset '<name>' must only contain arguments valid for the constructor of '<class>'.`     | The catalog entry has a key the class does not accept, such as `path` instead of `filepath`.            | Compare the entry with the constructor arguments on the dataset's API page. Library options go inside `load_args` or `save_args`.                                     |
-| `DatasetError: Save path '<path>' for <dataset> must not exist if versioning is enabled.`                    | A versioned dataset was saved twice with the same save version.                                          | Let Kedro generate the save version, or remove the existing version folder.                                                                                            |
-| `DatasetError: Cannot save versioned dataset '<file>' to '<folder>' because a file with the same name already exists in the directory.` | Versioning was turned on for a dataset that was already saved without it.                               | Remove the old file, or move it into a versioned subfolder.                                                                                                            |
-| `VersionNotFoundError: Did not find any versions for <dataset>`                                              | A versioned dataset was loaded before any version was saved, or the process cannot list the folder.     | Save the dataset first, check the `filepath`, and check permissions on the storage.                                                                                    |
-| `DatasetError: 'save' is not supported on SQLQueryDataset`                                                   | A node output points to a load-only dataset.                                                             | Save to a writable dataset instead, such as `pandas.SQLTableDataset`.                                                                                                  |
+Error                                                                                                        | Cause                                                                                                  | Fix
+------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+`DatasetError: An exception occurred when parsing config for dataset '<name>': Class '<type>' not found, is this a typo?` | The `type` is misspelled, an experimental dataset is missing its `kedro_datasets_experimental.` prefix, or `kedro-datasets` is not installed. | Check the class name against [`llms.txt`](llms.txt), use the full path for experimental datasets, and install `kedro-datasets`.
+`... Please see the documentation on how to install relevant dependencies for kedro_datasets.<group>.<Class>` | The class exists, but the libraries it imports are not installed.                                       | Install the dataset's extra, for example `pip install "kedro-datasets[pandas-parquetdataset]"`.
+`DatasetError: ... Dataset '<name>' must only contain arguments valid for the constructor of '<class>'.`     | The catalog entry has a key the class does not accept, such as `path` instead of `filepath`.            | Compare the entry with the constructor arguments on the dataset's API page. Library options go inside `load_args` or `save_args`.
+`DatasetError: Save path '<path>' for <dataset> must not exist if versioning is enabled.`                    | A versioned dataset was saved twice with the same save version.                                          | Let Kedro generate the save version, or remove the existing version folder.
+`DatasetError: Cannot save versioned dataset '<file>' to '<folder>' because a file with the same name already exists in the directory.` | Versioning was turned on for a dataset that was already saved without it.                               | Remove the old file, or move it into a versioned subfolder.
+`VersionNotFoundError: Did not find any versions for <dataset>`                                              | A versioned dataset was loaded before any version was saved, or the process cannot list the folder.     | Save the dataset first, check the `filepath`, and check permissions on the storage.
+`DatasetError: 'save' is not supported on SQLQueryDataset`                                                   | A node output points to a load-only dataset.                                                             | Save to a writable dataset instead, such as `pandas.SQLTableDataset`.
 
 ## Where to go next
 

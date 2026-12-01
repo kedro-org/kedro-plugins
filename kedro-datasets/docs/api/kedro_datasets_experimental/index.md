@@ -1,3 +1,7 @@
+---
+description: "Overview of the `kedro_datasets_experimental` package, with every community-contributed dataset that can change or be removed in any release."
+---
+
 # kedro_datasets_experimental
 
 ::: kedro_datasets_experimental

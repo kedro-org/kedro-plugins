@@ -60,6 +60,25 @@ build-datasets-docs:
 	# broken internal links/anchors are not caught at build time; link checking
 	# (internal + external) is handled separately by lychee: kedro-datasets/lychee.toml
 	cd kedro-datasets && zensical build --clean
+	$(MAKE) datasets-agent-markdown
+
+# Post-build step that makes the Kedro-Datasets docs easier for AI agents to read. Run after
+# `zensical build`. Writes a Markdown copy of every page and llms-full.txt into site/, checks
+# docs/llms.txt against the build and the nav, then stamps the Read the Docs version into the
+# links (a no-op outside Read the Docs).
+datasets-agent-markdown:
+	cd kedro-datasets && python tools/emit_agent_markdown.py --site-dir=site \
+		--canary=api/kedro_datasets/pandas.CSVDataset/index.html \
+		--canary-min-chars=3000 \
+		--bundle=llms-full.txt \
+		--bundle-exclude-prefix=readme \
+		--bundle-title="Kedro-Datasets documentation" \
+		--bundle-summary="All Kedro-Datasets documentation in one file. See llms.txt for the curated index." \
+		--url-placeholder=https://docs.kedro.org/projects/kedro-datasets/en/stable/ \
+		--agent-docs="Index: https://docs.kedro.org/projects/kedro-datasets/en/stable/llms.txt; full documentation: https://docs.kedro.org/projects/kedro-datasets/en/stable/llms-full.txt"
+	cd kedro-datasets && python tools/check_llms_txt.py
+	cd kedro-datasets && python tools/stamp_llms_txt.py --placeholder=https://docs.kedro.org/projects/kedro-datasets/en/stable/ \
+		--site-dir=site --filename=llms.txt --filename=llms-full.txt
 
 fix-markdownlint:
 	npm install -g markdownlint-cli2

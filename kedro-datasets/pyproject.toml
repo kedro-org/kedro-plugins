@@ -215,6 +215,7 @@ yaml-yamldataset = ["kedro-datasets[pandas-base]", "PyYAML>=4.2, <7.0"]
 yaml = ["kedro-datasets[yaml-yamldataset]"]
 
 # Experimental Datasets
+api-paginatedapidataset = ["requests~=2.20"]
 chromadb-dataset = ["chromadb>=1.0.0"]
 chromadb = ["kedro-datasets[chromadb-dataset]"]
 
@@ -378,6 +379,7 @@ lint = [
 
 # Experimental dataset requirements
 experimental = [
+    "requests~=2.20",
     "weaviate-client>=4.0",
     "faiss-cpu",
     "langchain-openai",
@@ -405,6 +407,7 @@ experimental = [
 ]
 
 experimental_test = [
+    "requests-mock~=1.6",
     "weaviate-client>=4.0",
     "faiss-cpu",
     "delta-spark>=1.0, <3.0; python_version <= '3.11'",

@@ -2514,6 +2514,10 @@
                 "type": "boolean",
                 "description": "If True, any existing partitions will be removed."
               },
+              "skip_existing": {
+                "type": "boolean",
+                "description": "If True, skip partitions for which the underlying\ndataset's ``exists()`` returns True, without evaluating their\nlazy data or writing them again. Defaults to False. Cannot be\ncombined with ``overwrite=True``. For versioned datasets,\n``exists()`` checks the latest load version. Datasets without\nan existence implementation are treated as missing. Existence\ndoes not guarantee completeness or freshness: remove incomplete\noutputs before retrying, and disable skipping to recompute data.\nThe existence check and write are not atomic across concurrent writers."
+              },
               "save_lazily": {
                 "type": "boolean",
                 "description": "Parameter to enable/disable lazy saving, the default is True. Meaning that if callable object\nis passed as data to save, the partition\u2019s data will not be materialised until it is time to write.\nLazy saving example:\nhttps://docs.kedro.org/en/stable/catalog-data/partitioned_and_incremental_datasets/#partitioned-dataset-lazy-saving"

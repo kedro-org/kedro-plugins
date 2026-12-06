@@ -1,40 +1,86 @@
 # Upcoming release
-
 ## Major features and improvements
-- Added `api.PaginatedAPIDataset` for combining list results across JSON API pages. Pagination follows same-host links by default and supports explicitly configured `allowed_hosts` for trusted cross-host APIs.
+- Added a `query` argument to `spark.SparkJDBCDataset` to load the result of a SQL query through Spark's JDBC `query` option instead of a whole table.
+- Dropped support for Python 3.10 (EOL Oct 2026). Minimum supported version is now 3.11.
+- Enabled `snowflake.SnowparkTableDataset` tests in CI on Python 3.12, 3.13 and 3.14, and updated the docs to remove the note that Python 3.12 is unsupported.
+
+## Breaking changes
+- `partitions.IncrementalDataset.load()` now returns lazy partition load functions (`dict[str, Callable[[], Any]]`), matching `PartitionedDataset.load()`, rather than eagerly loaded data objects. Nodes consuming it must now call each function to get the data, e.g. `{k: f() for k, f in partitions.items()}`.
+
+## Bug fixes and other changes
+- Fixed `pandas.ExcelDataset.preview()` to support multiple loaded sheets by previewing the first loaded sheet.
+- Fixed experimental `safetensors.SafetensorsDataset` failing to save on Windows by writing the serialised bytes through the open file handle.
+- Added a pipeline regression test for saving `GeneratorVideo` outputs to `VideoDataset`. The underlying issue (#232) was fixed in Kedro 1.4.0.
+- Fixed `polars.EagerPolarsDataset` failing to save and load Delta tables with `file_format: delta`.
+- Fixed `snowflake.SnowparkTableDataset` reporting a table as missing when the existence check failed for another reason, such as a lost session or a suspended warehouse. Only Snowflake's "does not exist or not authorized" error now means the table is missing.
+
+## Community contributions
+- [AAKASH S S](https://github.com/aakash1552005)
+- [Dhruv Gupta](https://github.com/DG47)
+- [Eric Del Orefice](https://github.com/ericdelorefice)
+
+
+# Release 10.0.0
+## Major features and improvements
+
+- Added source-based generation and CI validation for the Kedro catalog JSON schema.
 - Added support for configuring external Hive table locations in `spark.SparkHiveDataset` through `save_args.path`.
 - Added standard Kedro versioning support to the experimental `netcdf.NetCDFDataset`, including local and remote (S3) files.
 
 ## Breaking changes
-## Breaking changes to experimental datasets
+
+- `partitions.PartitionedDataset` now raises `DatasetError` when saving partition IDs with a leading separator (e.g. `"/2020/01"`); use relative IDs (e.g. `"2020/01"`) instead.
+
 ## Bug fixes and other changes
+
 - Fixed `spark.SparkDatasetV2` resolving a stale version for versioned S3 datasets by bypassing the `s3fs` listing cache when globbing (`s3://`, `s3a://`, `s3n://`).
-- Added `os.PathLike` support for `redis.PickleDataset` keys.
+- Added `os.PathLike` filepath support for remaining datasets in `kedro-datasets` and `kedro-datasets-experimental`.
+- Exposed `load` and `save` publicly for `spark.SparkDatasetV2`, `databricks.ManagedTableDataset`, and the experimental vector store datasets, consistent with other datasets.
+- Added the missing `spark-gbqquerydataset` extra for `spark.GBQQueryDataset` and included it in `spark-all`.
+- Fixed the API docs to list public members, including undocumented and inherited ones (such as `load` and `save`), instead of private members.
+- Fixed Hugging Face `CSVDataset`, `JSONDataset` and `ParquetDataset` writing outside the dataset directory when saving a `DatasetDict` with unsafe split names.
+- Fixed `matplotlib.MatplotlibDataset` writing outside the dataset directory; absolute plot names now raise `DatasetError`.
+- Fixed `pandas.SQLTableDataset.preview()` ignoring the `schema` in `load_args`, which made it fail with `NoSuchTableError` or preview a same-named table from the default schema.
+- Fixed `polars.EagerPolarsDataset` failing to load Excel files with the `calamine` engine (`fastexcel`). Since `calamine` is Polars' default Excel engine, this affects anyone with `fastexcel` installed, not just those who set the engine explicitly.
+- Fixed `matplotlib.MatplotlibDataset` failing to save versioned datasets on Windows when `filepath` is an `os.PathLike`.
+- Fixed `polars.CSVDataset` compatibility with Polars 2 when `rechunk` is passed in `load_args`.
+- Updated YAML examples for experimental datasets in the docstrings and API documentation.
 
 ## Community contributions
+
 - [akira-in-tech](https://github.com/akira-in-tech)
 - [Tanmay Singh](https://github.com/tannnmayy)
 - [Shizoqua](https://github.com/Shizoqua)
+- [Dhruv Gupta](https://github.com/DG47)
+- [AAKASH S S](https://github.com/aakash1552005)
+- [JokeGbenro](https://github.com/JokeGbenro)
+- [Mohamed Fouad](https://github.com/mohamd764)
+- [Harkamal S](https://github.com/htoor2026)
 
 # Release 9.6.0
 
 ## Major features and improvements
-* Added `vectorstore_base.AbstractVectorStoreDataset` and `vectorstore_base.VectorStoreHandle`, backend-agnostic abstract base classes for vector store datasets.
-- Added the following new **experimental** datasets:
 
-| Type                     | Description                                      | Location                           |
-| ------------------------ | ------------------------------------------------ | ---------------------------------- |
+- Added `vectorstore_base.AbstractVectorStoreDataset` and `vectorstore_base.VectorStoreHandle`, backend-agnostic abstract base classes for vector store datasets.
+
+* Added the following new **experimental** datasets:
+
+| Type                                  | Description                                                                                                        | Location                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
 | `weaviate.WeaviateVectorStoreDataset` | A dataset that loads a handle for adding, searching, and deleting entries in Weaviate vector database collections. | `kedro_datasets_experimental.weaviate` |
-| `faiss.FAISSVectorStoreDataset` | A dataset that loads a handle for adding, searching, and deleting entries in a FAISS vector store. | `kedro_datasets_experimental.faiss` |
-| `feast.FeastDataset` | A dataset that handles storing and retrieving features from [Feast](https://feast.dev/). | `kedro_datasets_experimental.feast` |
+| `faiss.FAISSVectorStoreDataset`       | A dataset that loads a handle for adding, searching, and deleting entries in a FAISS vector store.                 | `kedro_datasets_experimental.faiss`    |
+| `feast.FeastDataset`                  | A dataset that handles storing and retrieving features from [Feast](https://feast.dev/).                           | `kedro_datasets_experimental.feast`    |
 
 ## Breaking changes
+
 - The minimum `pyspark` version for the `spark-base` and `spark-local` extras is now `3.3` — users still on `pyspark<3.3` must upgrade before using these extras.
 
 ## Breaking changes to experimental datasets
-* Refactored `chromadb.ChromaDBDataset` to the `VectorStoreHandle` approach. `load_args`/`save_args` are removed; the extras group is renamed from `chromadb-chromadbdataset` to `chromadb-dataset`.
+
+- Refactored `chromadb.ChromaDBDataset` to the `VectorStoreHandle` approach. `load_args`/`save_args` are removed; the extras group is renamed from `chromadb-chromadbdataset` to `chromadb-dataset`.
 
 ## Bug fixes and other changes
+
 - Fixed `spark.SparkHiveDataset.exists()` failing on Spark Connect sessions (e.g. Databricks Connect V2) by replacing the JVM-only `_jsparkSession` call with the PySpark `Catalog.tableExists` API.
 - Fixed `MLRunModel` so user-supplied `load_args` are now passed to `joblib.load()` (previously silently dropped). Added a deserialization warning to the docstring.
 - Hardened `TensorFlowModelDataset`: `safe_mode=True` is now the default for `load_model()` to prevent arbitrary code execution from untrusted model files. Fixed a bug where `tf_device` was lost from `load_args` after the first load call.
@@ -44,6 +90,7 @@
 - Added `os.PathLike` support for `SVMLightDataset`.
 
 ## Community contributions
+
 - [JokeGbenro](https://github.com/JokeGbenro)
 - [samiat4911](https://github.com/samiat4911)
 - [Shizoqua](https://github.com/Shizoqua)
@@ -52,9 +99,11 @@
 # Release 9.5.0
 
 ## Major features and improvements
-* Added `send_individually` option to `APIDataset` to send list items as individual requests instead of batched arrays.
+
+- Added `send_individually` option to `APIDataset` to send list items as individual requests instead of batched arrays.
 
 ## Bug fixes and other changes
+
 - Hardened experimental `pytorch.PyTorchDataset`: `weights_only=True` is now enforced by default on load to block arbitrary code execution from untrusted `.pt` files, user-supplied `load_args` and `save_args` are now correctly passed to `torch.load` and `torch.save` (previously silently dropped), and the misleading "pickle-safe" docstring was corrected.
 - Fixed the `darts-torch-model-dataset` optional dependency to point at the real PyPI package `u8darts[all]`.
 - Repaired `polars.PolarsDatabaseDataset` end-to-end and added a full test suite for it.
@@ -63,6 +112,7 @@
 - Fixed `ibis.FileDataset` to support remote filepaths (e.g. `s3://`, `abfss://`, `hf://`) and added an `fs_args` argument to authenticate the filesystem used for version discovery.
 
 ## Community contributions
+
 - [PragnyaKhandelwal](https://github.com/PragnyaKhandelwal)
 - [Anton Nikishin](https://github.com/nikanton)
 - [GDaamn](https://github.com/GDaamn)
@@ -613,8 +663,8 @@ Many thanks to the following Kedroids for contributing PRs to this release:
 
 - Added the following new datasets:
 
-| Type                       | Description                                                            | Location                |
-| -------------------------- | ---------------------------------------------------------------------- | ----------------------- |
+| Type                       | Description                                                        | Location                |
+| -------------------------- | ------------------------------------------------------------------ | ----------------------- |
 | `polars.LazyPolarsDataset` | A `LazyPolarsDataset` using [polars](https://pola.rs/)'s Lazy API. | `kedro_datasets.polars` |
 
 - Moved `PartitionedDataSet` and `IncrementalDataSet` from the core Kedro repo to `kedro-datasets` and renamed to `PartitionedDataset` and `IncrementalDataset`.
@@ -652,8 +702,8 @@ Many thanks to the following Kedroids for contributing PRs to this release:
 
 - Added the following new datasets:
 
-| Type                    | Description                                                                                                                | Location                |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Type                    | Description                                                                                                            | Location                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------- |
 | `polars.GenericDataSet` | A `GenericDataSet` backed by [polars](https://pola.rs/), a lightning fast dataframe package built entirely using Rust. | `kedro_datasets.polars` |
 
 ## Bug fixes and other changes
@@ -805,10 +855,10 @@ Many thanks to the following Kedroids for contributing PRs to this release:
 
 - Added the following new datasets:
 
-| Type                             | Description                                                                                                           | Location                   |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `polars.CSVDataSet`              | A `CSVDataSet` backed by [polars](https://pola.rs/), a lighting fast dataframe package built entirely using Rust. | `kedro_datasets.polars`    |
-| `snowflake.SnowparkTableDataSet` | Work with [Snowpark](https://www.snowflake.com/en/product/features/snowpark/) DataFrames from tables in Snowflake.          | `kedro_datasets.snowflake` |
+| Type                             | Description                                                                                                        | Location                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| `polars.CSVDataSet`              | A `CSVDataSet` backed by [polars](https://pola.rs/), a lighting fast dataframe package built entirely using Rust.  | `kedro_datasets.polars`    |
+| `snowflake.SnowparkTableDataSet` | Work with [Snowpark](https://www.snowflake.com/en/product/features/snowpark/) DataFrames from tables in Snowflake. | `kedro_datasets.snowflake` |
 
 ## Bug fixes and other changes
 

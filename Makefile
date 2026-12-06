@@ -46,6 +46,9 @@ sign-off:
 test-no-spark: dataset-doctests-no-spark
 	cd kedro-datasets && pytest tests --no-cov --ignore tests/spark --ignore tests/databricks --numprocesses 4 --dist loadfile
 
+benchmark-datasets:
+	cd kedro-datasets && asv check -E existing
+
 
 # kedro-datasets/snowflake tests skipped from default scope
 test-snowflake-only:
@@ -53,8 +56,10 @@ test-snowflake-only:
 	cd kedro-datasets && pytest kedro_datasets/snowflake --doctest-modules --doctest-continue-on-failure --no-cov
 
 build-datasets-docs:
-	# this checks: mkdocs.yml is valid, all listed pages exist, plugins are correctly configured, no broken references in nav or Markdown links (internal), broken links and images (internal, not external)
-	cd kedro-datasets && mkdocs build --strict
+	# Build the site with Zensical. NOTE: Zensical has no --strict mode yet, so
+	# broken internal links/anchors are not caught at build time; link checking
+	# (internal + external) is handled separately by lychee: kedro-datasets/lychee.toml
+	cd kedro-datasets && zensical build --clean
 
 fix-markdownlint:
 	npm install -g markdownlint-cli2

@@ -6,6 +6,7 @@
 
 Name | Description
 -----|------------
+[api.PaginatedAPIDataset](api.PaginatedAPIDataset.md) | ``PaginatedAPIDataset`` loads every page of a paginated HTTP(S) API as a lazy iterator of responses. Read-only dataset.
 [chromadb.ChromaDBDataset](chromadb.ChromaDBDataset.md) | ``ChromaDBDataset`` loads a handle for adding, searching, and deleting entries in ChromaDB vector database collections.
 [databricks.ExternalTableDataset](databricks.ExternalTableDataset.md) | ``ExternalTableDataset`` implementation to access external tables in Databricks.
 [faiss.FAISSVectorStoreDataset](faiss.FAISSVectorStoreDataset.md) | ``FAISSVectorStoreDataset`` loads a handle for adding, searching, and deleting entries in a FAISS vector store.

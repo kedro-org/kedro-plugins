@@ -3,6 +3,11 @@
 - Added a `query` argument to `spark.SparkJDBCDataset` to load the result of a SQL query through Spark's JDBC `query` option instead of a whole table.
 - Dropped support for Python 3.10 (EOL Oct 2026). Minimum supported version is now 3.11.
 - Enabled `snowflake.SnowparkTableDataset` tests in CI on Python 3.12, 3.13 and 3.14, and updated the docs to remove the note that Python 3.12 is unsupported.
+- Added the following new **experimental** dataset:
+
+| Type                      | Description                                                                  | Location                          |
+|---------------------------|------------------------------------------------------------------------------|-----------------------------------|
+| `api.PaginatedAPIDataset` | A read-only dataset that loads every page of a paginated HTTP(S) API lazily. | `kedro_datasets_experimental.api` |
 
 ## Breaking changes
 - `partitions.IncrementalDataset.load()` now returns lazy partition load functions (`dict[str, Callable[[], Any]]`), matching `PartitionedDataset.load()`, rather than eagerly loaded data objects. Nodes consuming it must now call each function to get the data, e.g. `{k: f() for k, f in partitions.items()}`.
@@ -16,6 +21,7 @@
 
 ## Community contributions
 - [AAKASH S S](https://github.com/aakash1552005)
+- [Shizoqua](https://github.com/Shizoqua)
 - [Dhruv Gupta](https://github.com/DG47)
 - [Eric Del Orefice](https://github.com/ericdelorefice)
 

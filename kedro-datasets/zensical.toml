@@ -161,6 +161,9 @@ nav = [
       ]},
       {"Experimental Datasets" = [
         {"Overview" = "api/kedro_datasets_experimental/index.md"},
+        {"API" = [
+          {"api.PaginatedAPIDataset" = "api/kedro_datasets_experimental/api.PaginatedAPIDataset.md"}
+        ]},
         {"ChromaDB" = [
           {"chromadb.ChromaDBDataset" = "api/kedro_datasets_experimental/chromadb.ChromaDBDataset.md"}
         ]},

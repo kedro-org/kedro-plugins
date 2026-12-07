@@ -1,0 +1,118 @@
+# Kedro-Datasets
+
+> Kedro-Datasets is the collection of dataset classes that Kedro's Data Catalog uses to load and save data, such as `pandas.CSVDataset` and `spark.SparkDataset`.
+
+Each dataset extends `kedro.io.AbstractDataset` and wraps one library and storage format. In a Kedro project, datasets are declared in `conf/base/catalog.yml` with `type: <group>.<Class>`, for example `type: pandas.CSVDataset`. Experimental datasets need the full path, for example `type: kedro_datasets_experimental.netcdf.NetCDFDataset`. Install only the dependencies you need, with extras such as `pip install "kedro-datasets[pandas-csvdataset]"`.
+
+Start with the [Kedro-Datasets for LLMs cheatsheet](https://docs.kedro.org/projects/kedro-datasets/en/stable/kedro_datasets_for_llms.md). Every link below points to a Markdown copy of the page. Each dataset page lists the constructor arguments and has YAML and Python examples. To fetch any other page as Markdown, remove the trailing `/` from its URL and append `.md`, or send `Accept: text/markdown, text/html;q=0.9`. The [full documentation bundle](https://docs.kedro.org/projects/kedro-datasets/en/stable/llms-full.txt) has every page in one file.
+
+## Agent quick start
+
+- [Kedro-Datasets for LLMs](https://docs.kedro.org/projects/kedro-datasets/en/stable/kedro_datasets_for_llms.md): Single-page cheatsheet with installation extras, catalog configuration, common arguments, a guide to choosing a dataset, and common errors with fixes
+
+## Core datasets
+
+- [Core datasets overview](https://docs.kedro.org/projects/kedro-datasets/en/stable/index.md): The `kedro_datasets` package, with a table of every core dataset and a one-line description of each
+- [api.APIDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/api.APIDataset.md): Loads and saves data through HTTP(S) API requests, using the `requests` library
+- [biosequence.BioSequenceDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/biosequence.BioSequenceDataset.md): Loads and saves biological sequence files, such as FASTA, with Biopython
+- [dask.CSVDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/dask.CSVDataset.md): Loads and saves CSV files as Dask DataFrames
+- [dask.ParquetDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/dask.ParquetDataset.md): Loads and saves Parquet files as Dask DataFrames
+- [databricks.ManagedTableDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/databricks.ManagedTableDataset.md): Loads and saves Spark DataFrames in Databricks managed Delta tables, with append, overwrite and upsert modes
+- [email.EmailMessageDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/email.EmailMessageDataset.md): Loads and saves email messages with Python's `email` package
+- [geopandas.GenericDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/geopandas.GenericDataset.md): Loads and saves GeoDataFrames in any file format geopandas supports, such as GeoJSON, Shapefile and GeoParquet
+- [holoviews.HoloviewsWriter](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/holoviews.HoloviewsWriter.md): Saves HoloViews objects as image files; save only
+- [huggingface.ArrowDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/huggingface.ArrowDataset.md): Loads and saves Hugging Face `Dataset` and `DatasetDict` objects in Arrow format with `save_to_disk` and `load_from_disk`
+- [huggingface.CSVDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/huggingface.CSVDataset.md): Loads and saves Hugging Face `Dataset` and `DatasetDict` objects as CSV files
+- [huggingface.HFDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/huggingface.HFDataset.md): Loads datasets from the Hugging Face Hub with the `datasets` library; load only
+- [huggingface.HFTransformerPipelineDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/huggingface.HFTransformerPipelineDataset.md): Loads pretrained Hugging Face `transformers` pipelines; load only
+- [huggingface.JSONDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/huggingface.JSONDataset.md): Loads and saves Hugging Face `Dataset` and `DatasetDict` objects as JSON files
+- [huggingface.ParquetDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/huggingface.ParquetDataset.md): Loads and saves Hugging Face `Dataset` and `DatasetDict` objects as Parquet files
+- [ibis.FileDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/ibis.FileDataset.md): Loads and saves Ibis table expressions in file formats such as CSV and Parquet
+- [ibis.TableDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/ibis.TableDataset.md): Loads and saves Ibis table expressions in a database table, through any Ibis backend
+- [json.JSONDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/json.JSONDataset.md): Loads and saves JSON files as Python objects
+- [langchain.ChatAnthropicDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/langchain.ChatAnthropicDataset.md): Loads a LangChain `ChatAnthropic` model client with credentials from the catalog; load only
+- [langchain.ChatCohereDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/langchain.ChatCohereDataset.md): Loads a LangChain `ChatCohere` model client with credentials from the catalog; load only
+- [langchain.ChatOpenAIDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/langchain.ChatOpenAIDataset.md): Loads a LangChain `ChatOpenAI` model client with credentials from the catalog; load only
+- [langchain.OpenAIEmbeddingsDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/langchain.OpenAIEmbeddingsDataset.md): Loads a LangChain `OpenAIEmbeddings` client with credentials from the catalog; load only
+- [matlab.MatlabDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/matlab.MatlabDataset.md): Loads and saves MATLAB `.mat` files with `scipy.io`
+- [matplotlib.MatplotlibDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/matplotlib.MatplotlibDataset.md): Saves one or more Matplotlib figures as image files; save only
+- [networkx.GMLDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/networkx.GMLDataset.md): Loads and saves NetworkX graphs as GML files
+- [networkx.GraphMLDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/networkx.GraphMLDataset.md): Loads and saves NetworkX graphs as GraphML files
+- [networkx.JSONDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/networkx.JSONDataset.md): Loads and saves NetworkX graphs as JSON files
+- [openxml.DocxDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/openxml.DocxDataset.md): Loads and saves Word `.docx` documents with `python-docx`
+- [openxml.PptxDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/openxml.PptxDataset.md): Loads and saves PowerPoint `.pptx` presentations with `python-pptx`
+- [pandas.CSVDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.CSVDataset.md): Loads and saves CSV files as pandas DataFrames; saves without the index by default
+- [pandas.DeltaTableDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.DeltaTableDataset.md): Loads and saves Delta tables as pandas DataFrames, from a filesystem, Databricks Unity Catalog or AWS Glue
+- [pandas.ExcelDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.ExcelDataset.md): Loads and saves Excel files as pandas DataFrames, including workbooks with several sheets
+- [pandas.FeatherDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.FeatherDataset.md): Loads and saves Feather files as pandas DataFrames
+- [pandas.GBQQueryDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.GBQQueryDataset.md): Loads the result of a Google BigQuery SQL query as a pandas DataFrame; load only
+- [pandas.GBQTableDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.GBQTableDataset.md): Loads and saves Google BigQuery tables as pandas DataFrames
+- [pandas.GenericDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.GenericDataset.md): Loads and saves pandas DataFrames in any format with a pandas `read_*` and `to_*` function pair
+- [pandas.HDFDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.HDFDataset.md): Loads and saves HDF5 files as pandas DataFrames
+- [pandas.JSONDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.JSONDataset.md): Loads and saves JSON files as pandas DataFrames
+- [pandas.ParquetDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.ParquetDataset.md): Loads and saves Parquet files as pandas DataFrames
+- [pandas.SQLQueryDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.SQLQueryDataset.md): Loads the result of a SQL query as a pandas DataFrame, through SQLAlchemy; load only
+- [pandas.SQLTableDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.SQLTableDataset.md): Loads and saves a SQL database table as a pandas DataFrame, through SQLAlchemy
+- [pandas.XMLDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pandas.XMLDataset.md): Loads and saves XML files as pandas DataFrames
+- [partitions.IncrementalDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/partitions.IncrementalDataset.md): Loads only the partitions added to a folder since the last checkpoint, and saves partitions like `PartitionedDataset`
+- [partitions.PartitionedDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/partitions.PartitionedDataset.md): Loads and saves a folder of files as a dictionary of partitions, each handled by an inner dataset
+- [pickle.PickleDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pickle.PickleDataset.md): Loads and saves Python objects as pickle files, with a choice of backend such as `pickle`, `joblib` or `cloudpickle`
+- [pillow.ImageDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/pillow.ImageDataset.md): Loads and saves image files with Pillow
+- [plotly.HTMLDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/plotly.HTMLDataset.md): Saves Plotly figures as HTML files; save only
+- [plotly.JSONDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/plotly.JSONDataset.md): Loads and saves Plotly figures as JSON files
+- [plotly.PlotlyDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/plotly.PlotlyDataset.md): Builds a Plotly Express figure from a pandas DataFrame with plot settings from the catalog, and saves it as JSON
+- [polars.CSVDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/polars.CSVDataset.md): Loads and saves CSV files as polars DataFrames
+- [polars.EagerPolarsDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/polars.EagerPolarsDataset.md): Loads and saves polars DataFrames in any format polars supports, including Delta tables
+- [polars.LazyPolarsDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/polars.LazyPolarsDataset.md): Loads polars LazyFrames and saves polars DataFrames or LazyFrames, in any format polars can scan
+- [redis.PickleDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/redis.PickleDataset.md): Loads and saves pickled Python objects in a Redis database
+- [snowflake.SnowparkTableDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/snowflake.SnowparkTableDataset.md): Loads and saves Snowpark DataFrames in Snowflake tables
+- [spark.DeltaTableDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/spark.DeltaTableDataset.md): Loads Delta tables as `DeltaTable` objects for updates, merges and deletes; save through `spark.SparkDataset`
+- [spark.GBQQueryDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/spark.GBQQueryDataset.md): Loads the result of a Google BigQuery SQL query as a Spark DataFrame; load only
+- [spark.SparkDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/spark.SparkDataset.md): Loads and saves Spark DataFrames in any file format Spark supports, such as Parquet, CSV and Delta
+- [spark.SparkDatasetV2](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/spark.SparkDatasetV2.md): Loads and saves Spark DataFrames with support for Spark Connect, Databricks Connect, and saving pandas DataFrames
+- [spark.SparkHiveDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/spark.SparkHiveDataset.md): Loads and saves Spark DataFrames in Hive tables, with insert, overwrite and upsert modes
+- [spark.SparkJDBCDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/spark.SparkJDBCDataset.md): Loads a database table or SQL query result as a Spark DataFrame through JDBC, and saves to a database table
+- [spark.SparkStreamingDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/spark.SparkStreamingDataset.md): Loads and saves Spark Structured Streaming DataFrames
+- [svmlight.SVMLightDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/svmlight.SVMLightDataset.md): Loads and saves svmlight and libsvm files with scikit-learn
+- [tensorflow.TensorFlowModelDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/tensorflow.TensorFlowModelDataset.md): Loads and saves TensorFlow models with `load_model` and `save_model`
+- [text.TextDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/text.TextDataset.md): Loads and saves plain text files as strings
+- [yaml.YAMLDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets/yaml.YAMLDataset.md): Loads and saves YAML files as Python objects
+
+## Experimental datasets
+
+Experimental datasets are mostly community-contributed. They can change or be removed in any release, without a deprecation cycle.
+
+- [Experimental datasets overview](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental.md): The `kedro_datasets_experimental` package, with a table of every experimental dataset and a one-line description of each
+- [chromadb.ChromaDBDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/chromadb.ChromaDBDataset.md): Loads a handle to add, search and delete records in a ChromaDB collection
+- [databricks.ExternalTableDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/databricks.ExternalTableDataset.md): Loads and saves Spark DataFrames in Databricks external tables
+- [faiss.FAISSVectorStoreDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/faiss.FAISSVectorStoreDataset.md): Loads a handle to add, search and delete records in a FAISS vector index stored on a filesystem
+- [feast.FeastDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/feast.FeastDataset.md): Loads and saves features in a Feast feature store
+- [langchain.PromptDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/langchain.PromptDataset.md): Loads LangChain prompt templates from JSON, YAML or text files
+- [langfuse.EvaluationDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/langfuse.EvaluationDataset.md): Manages Langfuse evaluation datasets for LLM experiments, with local file sync and remote versioning
+- [langfuse.PromptDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/langfuse.PromptDataset.md): Syncs local prompt files with Langfuse prompt management, with versions, labels and sync policies
+- [langfuse.TraceDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/langfuse.TraceDataset.md): Loads Langfuse tracing clients for LLM observability
+- [mlrun.MLRunAbstractDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/mlrun.MLRunAbstractDataset.md): Base class for MLRun datasets; can also log generic artifacts to MLRun
+- [mlrun.MLRunDataframeDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/mlrun.MLRunDataframeDataset.md): Loads and saves pandas DataFrames as MLRun artifacts
+- [mlrun.MLRunModel](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/mlrun.MLRunModel.md): Loads and saves machine learning models through MLRun, with framework metadata
+- [mlrun.MLRunResult](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/mlrun.MLRunResult.md): Logs scalar results and metrics to MLRun
+- [netcdf.NetCDFDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/netcdf.NetCDFDataset.md): Loads and saves NetCDF files as xarray Datasets, with versioning support
+- [opik.EvaluationDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/opik.EvaluationDataset.md): Manages Opik evaluation datasets for LLM experiments
+- [opik.PromptDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/opik.PromptDataset.md): Manages prompts with Opik versioning, as Opik SDK objects or LangChain templates
+- [opik.TraceDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/opik.TraceDataset.md): Loads Opik tracing clients for LLM observability
+- [optuna.StudyDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/optuna.StudyDataset.md): Loads and saves Optuna studies in a database, for distributed hyperparameter tuning
+- [pypdf.PDFDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/pypdf.PDFDataset.md): Loads the text of each page of a PDF file with pypdf; load only
+- [polars.PolarsDatabaseDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/polars.PolarsDatabaseDataset.md): Loads a SQL query, `.sql` file or table as a polars DataFrame, and saves to a database table
+- [prophet.ProphetModelDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/prophet.ProphetModelDataset.md): Loads and saves Prophet forecasting models as JSON files
+- [pytorch.PyTorchDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/pytorch.PyTorchDataset.md): Loads and saves the `state_dict` of PyTorch models, without pickle
+- [rioxarray.GeoTIFFDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/rioxarray.GeoTIFFDataset.md): Loads and saves single-band and multiband GeoTIFF raster files as xarray DataArrays
+- [safetensors.SafetensorsDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/safetensors.SafetensorsDataset.md): Loads and saves tensors in safetensors files, with backends such as numpy and torch
+- [video.VideoDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/video.VideoDataset.md): Loads and saves videos as sequences of frames with OpenCV
+- [weaviate.WeaviateVectorStoreDataset](https://docs.kedro.org/projects/kedro-datasets/en/stable/api/kedro_datasets_experimental/weaviate.WeaviateVectorStoreDataset.md): Loads a handle to add, search and delete records in a Weaviate collection
+
+## Related projects
+
+- [Kedro](https://docs.kedro.org/en/stable/llms.txt): The Kedro framework documentation index for agents, covering pipelines, nodes, configuration and the Data Catalog
+- [Kedro-Viz](https://docs.kedro.org/projects/kedro-viz/en/stable/): Interactive visualisation of Kedro pipelines, datasets, and run metadata
+- [Kedro-MCP](https://github.com/kedro-org/kedro-mcp): MCP server that gives coding assistants curated Kedro instructions
+- [kedro-skills](https://github.com/kedro-org/kedro-skills): Context files for AI coding assistants working in Kedro projects
+- [Kedro plugins](https://github.com/kedro-org/kedro-plugins): Source code for Kedro-Datasets and the official plugins, including kedro-airflow, kedro-docker, and kedro-telemetry

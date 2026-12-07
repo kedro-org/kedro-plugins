@@ -32,6 +32,7 @@ Make sure to add the necessary files for the new dataset so that it shows up in 
 2. Add an entry for your dataset to the table in `index.md` in either `docs/pages/api/kedro_datasets` or `docs/pages/api/kedro_datasets_experimental`, depending on the type.
 3. Create a markdown file for your dataset in the appropriate `pages/api` directory.
 4. Add your dataset's markdown file to the navigation in `zensical.toml`.
+5. Add an entry for your dataset to `docs/llms.txt`, under `## Core datasets` or `## Experimental datasets`, in the same format as the existing entries: the Markdown URL of the page and a one-line description. This index points AI agents to the docs, and the docs build fails if a page in the `zensical.toml` navigation is missing from it.
 
 After adding a dataset or changing its constructor signature or docstring, regenerate the catalog schema by running `python -m kedro_datasets._generate_catalog_schema` from the `kedro-datasets` directory.
 

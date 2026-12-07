@@ -13,6 +13,9 @@ build:
     - pip install uv
     - cd kedro-datasets && uv pip install --system .[docs]
     - cd kedro-datasets && zensical build --clean
+    # Write Markdown copies of every page and llms-full.txt for AI agents, check
+    # docs/llms.txt, and stamp this build's version into the llms*.txt links.
+    - make datasets-agent-markdown
     # Publish the Zensical site to the Read the Docs output directory.
     - mkdir --parents $READTHEDOCS_OUTPUT/html
     - cp --recursive kedro-datasets/site/. $READTHEDOCS_OUTPUT/html

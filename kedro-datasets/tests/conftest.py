@@ -11,7 +11,9 @@ import matplotlib
 
 matplotlib.use("Agg")  # noqa: E402  # must come before pyplot import anywhere
 
+import sys
 from collections.abc import Callable
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import aiobotocore.awsrequest
@@ -20,8 +22,19 @@ import aiohttp.client_reqrep
 import aiohttp.typedefs
 import botocore.awsrequest
 import botocore.model
+import pytest
 from kedro.io.core import generate_timestamp
 from pytest import fixture
+
+# The dependencies of these datasets can't be installed on Python 3.15 yet
+_315_IGNORE = {"ibis", "snowflake"}
+
+
+def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool | None:
+    if sys.version_info >= (3, 15) and collection_path.parent.name in _315_IGNORE:
+        return True
+    return None
+
 
 BUCKET_NAME = "test_bucket"
 IP_ADDRESS = "127.0.0.1"

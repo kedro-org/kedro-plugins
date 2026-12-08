@@ -197,9 +197,10 @@ def exec_kedro_command(context, command):
 @given("I have installed the project dependencies")
 def pip_install_dependencies(context):
     """Install project dependencies using pip."""
-    reqs_path = Path("requirements.txt")
+    # Projects created with Kedro 1.9.0+ have no requirements.txt: the dependencies
+    # are only in pyproject.toml, so install the project itself.
     res = run(
-        [context.pip, "install", "-r", str(reqs_path)],
+        [context.pip, "install", "."],
         env=context.env,
         cwd=str(context.root_project_dir),
     )

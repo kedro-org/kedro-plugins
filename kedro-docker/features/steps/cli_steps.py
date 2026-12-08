@@ -196,10 +196,9 @@ def exec_kedro_command(context, command):
 
 @given("I have installed the project dependencies")
 def pip_install_dependencies(context):
-    """Install project dependencies using pip."""
-    reqs_path = Path("requirements.txt")
+    """Install project dependencies from pyproject.toml using pip."""
     res = run(
-        [context.pip, "install", "-r", str(reqs_path)],
+        [context.pip, "install", "."],
         env=context.env,
         cwd=str(context.root_project_dir),
     )

@@ -1,8 +1,10 @@
 # Upcoming release
 ## Major features and improvements
 ## Breaking changes
+
+- Made `pandas.SQLQueryDataset.__init__` keyword-only (`*`) and re-arranged its signature so `filepath` and `execution_options` precede `load_args` and `fs_args` (#533); pass arguments by keyword instead of positionally.
+
 ## Bug fixes and other changes
-- Re-arranged arguments for `pandas.SQLQueryDataset` so that `filepath` and `execution_options` precede `load_args` and `fs_args` (#533).
 
 ## Community contributions
 

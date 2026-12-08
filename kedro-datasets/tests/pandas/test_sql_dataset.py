@@ -597,28 +597,7 @@ class TestSQLQueryDataset:
         dataset.load()
         pd.read_sql_query.assert_called_once_with(sql=SQL_QUERY, con=ANY)
 
-    def test_rearranged_positional_arguments(self):
-        """Test that positional arguments follow the rearranged order (#533):
-        sql, filepath, credentials, execution_options, load_args, fs_args, metadata, encoding.
-        """
-        credentials = {"con": CONNECTION}
-        execution_options = {"stream_results": True}
-        load_args = {"chunksize": 100}
-        metadata = {"creator": "kedro"}
-        dataset = SQLQueryDataset(
-            SQL_QUERY,
-            None,
-            credentials,
-            execution_options,
-            load_args,
-            None,
-            metadata,
-            "utf-8",
-        )
-        assert dataset._load_args["sql"] == SQL_QUERY
-        assert dataset._filepath is None
-        assert dataset._connection_str == CONNECTION
-        assert dataset._execution_options == execution_options
-        assert dataset._load_args["chunksize"] == 100
-        assert dataset.metadata == metadata
-        assert dataset.encoding == "utf-8"
+    def test_positional_arguments_raise_type_error(self):
+        """Test that positional arguments are rejected after making __init__ keyword-only (#533)."""
+        with pytest.raises(TypeError):
+            SQLQueryDataset(SQL_QUERY, {"con": CONNECTION})

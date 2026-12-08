@@ -421,6 +421,7 @@ class SQLQueryDataset(AbstractDataset[None, pd.DataFrame]):
 
     def __init__(  # noqa: PLR0913, PLR0917
         self,
+        *,
         sql: str | None = None,
         filepath: str | os.PathLike | None = None,
         credentials: dict[str, Any] | None = None,

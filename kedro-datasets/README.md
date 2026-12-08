@@ -51,6 +51,16 @@ These data connectors are supported with the APIs of `pandas`, `spark`, `network
 
 Here is a full list of [supported data connectors and APIs](https://docs.kedro.org/projects/kedro-datasets/).
 
+## For AI agents and LLMs
+
+If you are an AI agent or LLM working with Kedro-Datasets, start with the [Kedro-Datasets for LLMs cheatsheet](https://docs.kedro.org/projects/kedro-datasets/en/stable/kedro_datasets_for_llms/) and use [llms.txt](https://docs.kedro.org/projects/kedro-datasets/en/stable/llms.txt) as the machine-readable index of the documentation.
+
+Detailed documentation is available in these forms:
+
+- **Markdown copy of a page:** remove the trailing `/` from any documentation URL and append `.md`. No request header is needed.
+- **Content negotiation:** send `Accept: text/markdown, text/html;q=0.9`. Keep the HTML fallback: pages over 2 MB return HTTP 406 instead of Markdown when it is missing.
+- **Everything in one file:** fetch [llms-full.txt](https://docs.kedro.org/projects/kedro-datasets/en/stable/llms-full.txt) for all the documentation in one request.
+
 ## How can I create my own `AbstractDataset` implementation?
 Take a look at our [instructions on how to create your own `AbstractDataset` implementation](https://docs.kedro.org/en/stable/extend/how_to_create_a_custom_dataset/).
 

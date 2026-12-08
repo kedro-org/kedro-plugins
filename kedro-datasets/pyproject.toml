@@ -273,12 +273,15 @@ docs = [
    "Jinja2<3.2.0",
    "black",
    "ruff",
+   "beautifulsoup4",  # Markdown copies of the docs for AI agents (tools/emit_agent_markdown.py).
+   "markdownify",
 ]
 
 # Test requirements
 test = [
     "accelerate<0.32",  # Temporary pin
     "adlfs~=2023.1",
+    "beautifulsoup4",  # tests/tools: Markdown copies of the docs for AI agents.
     "biopython~=1.73",
     "chromadb>=1.0.0; python_version < '3.15'",
     "cloudpickle~=2.2.1; python_version < '3.14'",
@@ -313,6 +316,7 @@ test = [
     "langchain-community>=0.2.0",
     "lxml~=5.0; python_version < '3.14'",
     "lxml>=6.1,<7.0; python_version >= '3.14'",
+    "markdownify",  # tests/tools: Markdown copies of the docs for AI agents.
     "matplotlib>=3.5, <4.0",
     "memory_profiler>=0.50.0, <1.0",
     "moto==5.0.0",
@@ -518,7 +522,7 @@ select = [
 ignore = ["E501", "F401"]  # Black takes care of line-too-long
 
 [tool.ruff.lint.per-file-ignores]
-"{tests,docs,kedro_datasets_experimental/tests}/*" = ["PLR2004", "PLR0913", "T201"]
+"{tests,docs,tools,kedro_datasets_experimental/tests}/*" = ["PLR2004", "PLR0913", "T201"]
 "*/{__init__.py}" = ["F821"] # temporarily ignore ruff undefined name errors for dataset aliases
 
 [tool.mypy]

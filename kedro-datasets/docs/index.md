@@ -1,5 +1,8 @@
 # kedro_datasets
 
+!!! tip "For AI agents and LLMs"
+    Start with the [Kedro-Datasets for LLMs](kedro_datasets_for_llms.md) cheatsheet, and use [`llms.txt`](llms.txt) as the machine-readable index of these docs.
+
 ::: kedro_datasets
 
 ## Dataset Classes

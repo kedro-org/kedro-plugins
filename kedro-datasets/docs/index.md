@@ -1,3 +1,7 @@
+---
+description: "Overview of the `kedro_datasets` package, with every core dataset that Kedro's Data Catalog can load and save, and what each one does."
+---
+
 # kedro_datasets
 
 !!! tip "For AI agents and LLMs"

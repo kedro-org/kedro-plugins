@@ -1,3 +1,7 @@
+---
+description: "API reference for `polars.CSVDataset`, which loads and saves CSV files as polars DataFrames."
+---
+
 # CSVDataset
 
 `CSVDataset` loads and saves data to/from CSV files using Polars.

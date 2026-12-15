@@ -136,7 +136,13 @@ class TestTableDataset:
         assert table_dataset.exists()
 
     @pytest.mark.parametrize(
-        "save_args", [{"materialized": "table", "mode": "append"}], indirect=True
+        "save_args",
+        [
+            {"materialized": "table", "mode": "append"},
+            # `insert` doesn't accept `temp`, unlike `create_table`.
+            {"materialized": "table", "mode": "append", "temp": False},
+        ],
+        indirect=True,
     )
     def test_save_mode_append(self, table_dataset, dummy_table):
         """Saving with mode=append should add rows to an existing table."""
@@ -186,13 +192,65 @@ class TestTableDataset:
         expected = pd.concat([df1, df2], ignore_index=True)
         assert_frame_equal(reloaded, expected)
 
+    @pytest.mark.parametrize(
+        "save_args",
+        [{"materialized": "table", "mode": "append", "using": "delta"}],
+        indirect=True,
+    )
+    def test_save_mode_append_with_backend_specific_arg(
+        self, mocker, table_dataset, dummy_table
+    ):
+        """Saving with mode=append should ignore `create_table`-only
+        arguments that a backend adds (e.g. `using` on Databricks)."""
+        create_table = table_dataset.connection.create_table
+
+        def create_table_with_using(name, obj, *, using, **kwargs):
+            return create_table(name, obj, **kwargs)
+
+        mocker.patch.object(
+            table_dataset.connection, "create_table", create_table_with_using
+        )
+
+        df1 = dummy_table
+        df2 = dummy_table
+
+        table_dataset.save(df1)
+        table_dataset.save(df2)
+
+        df1 = df1.execute()
+        df2 = df2.execute()
+        reloaded = table_dataset.load().execute()
+        expected = pd.concat([df1, df2], ignore_index=True)
+        assert_frame_equal(reloaded, expected)
+
+    @pytest.mark.parametrize(
+        "save_args",
+        [{"materialized": "table", "mode": "append", "invalid": True}],
+        indirect=True,
+    )
+    def test_save_mode_append_with_invalid_arg(self, table_dataset, dummy_table):
+        """Saving with mode=append should fail on an argument that
+        neither `create_table` nor `insert` accepts (e.g. a typo)."""
+        # Create the table directly, so that saving inserts into it.
+        table_dataset.connection.create_table("test", dummy_table)
+
+        with pytest.raises(
+            DatasetError,
+            match=r"insert\(\) got an unexpected keyword argument 'invalid'",
+        ):
+            table_dataset.save(dummy_table)
+
     @pytest.mark.skipif(
         Version(ibis.__version__) < Version("12.0.0"),
         reason="upsert() was introduced in Ibis 12.0",
     )
     @pytest.mark.parametrize(
         "save_args",
-        [{"materialized": "table", "mode": "upsert", "on": "col1"}],
+        [
+            {"materialized": "table", "mode": "upsert", "on": "col1"},
+            # `upsert` doesn't accept `temp`, unlike `create_table`.
+            {"materialized": "table", "mode": "upsert", "on": "col1", "temp": False},
+        ],
         indirect=True,
     )
     def test_save_mode_upsert(self, table_dataset, dummy_table):

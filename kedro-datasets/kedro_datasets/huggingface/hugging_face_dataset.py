@@ -18,7 +18,7 @@ class HFDataset(AbstractDataset[None, DatasetLike]):
 
         ```yaml
         yelp_reviews:
-          type: kedro_hf_datasets.HFDataset
+          type: kedro_datasets.huggingface.HFDataset
           dataset_name: yelp_review_full
         ```
 
@@ -34,6 +34,11 @@ class HFDataset(AbstractDataset[None, DatasetLike]):
         >>> ds = dataset.load()  # doctest: +SKIP
         >>> assert "test" in ds  # doctest: +SKIP
         >>> assert len(ds["test"]) == 164  # doctest: +SKIP
+
+    Note:
+        If ``load()`` fails locally with ``SSL: CERTIFICATE_VERIFY_FAILED`` behind
+        a corporate proxy or custom CA, point ``REQUESTS_CA_BUNDLE`` or
+        ``SSL_CERT_FILE`` to your PEM certificate bundle before running Kedro.
     """
 
     def __init__(

@@ -1027,7 +1027,7 @@
                   "object",
                   "null"
                 ],
-                "description": "Additional arguments passed to the Ibis backend's\n`create_{materialized}` method. By default, ``ir.Table``\nobjects are materialized as views. To save a table using\na different materialization strategy, supply a value for\n`materialized` in `save_args`. The `mode` parameter controls\nthe behavior when saving data:\n- _\"overwrite\"_: Overwrite existing data in the table.\n- _\"append\"_: Append contents of the new data to the existing table (does not overwrite).\n- _\"error\"_ or _\"errorifexists\"_: Throw an exception if the table already exists.\n- _\"ignore\"_: Silently ignore the operation if the table already exists.\n- _\"upsert\"_: Update existing rows and insert new rows."
+                "description": "Additional arguments passed to the Ibis backend's\n`create_{materialized}` method. By default, ``ir.Table``\nobjects are materialized as views. To save a table using\na different materialization strategy, supply a value for\n`materialized` in `save_args`. Arguments that only the\n`create_{materialized}` method accepts (e.g. `temp`) are\nignored when appending or upserting to an existing table.\nThe `mode` parameter controls the behavior when saving data:\n- _\"overwrite\"_: Overwrite existing data in the table.\n- _\"append\"_: Append contents of the new data to the existing table (does not overwrite).\n- _\"error\"_ or _\"errorifexists\"_: Throw an exception if the table already exists.\n- _\"ignore\"_: Silently ignore the operation if the table already exists.\n- _\"upsert\"_: Update existing rows and insert new rows."
               },
               "metadata": {
                 "type": [

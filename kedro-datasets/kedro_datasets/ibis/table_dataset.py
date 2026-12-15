@@ -1,6 +1,7 @@
 """Provide data loading and saving functionality for Ibis's backends."""
 from __future__ import annotations
 
+import inspect
 from copy import deepcopy
 from enum import StrEnum, auto
 from typing import TYPE_CHECKING, Any, ClassVar
@@ -142,8 +143,10 @@ class TableDataset(ConnectionMixin, AbstractDataset[ir.Table, ir.Table]):
                 `create_{materialized}` method. By default, ``ir.Table``
                 objects are materialized as views. To save a table using
                 a different materialization strategy, supply a value for
-                `materialized` in `save_args`. The `mode` parameter controls
-                the behavior when saving data:
+                `materialized` in `save_args`. Arguments that only the
+                `create_{materialized}` method accepts (e.g. `temp`) are
+                ignored when appending or upserting to an existing table.
+                The `mode` parameter controls the behavior when saving data:
                 - _"overwrite"_: Overwrite existing data in the table.
                 - _"append"_: Append contents of the new data to the existing table (does not overwrite).
                 - _"error"_ or _"errorifexists"_: Throw an exception if the table already exists.
@@ -229,7 +232,16 @@ class TableDataset(ConnectionMixin, AbstractDataset[ir.Table, ir.Table]):
                 method_name := "insert" if self._mode == "append" else "upsert",
             ):
                 method = getattr(self.connection, method_name)
-                method(self._table_name, data, **self._save_args)
+                # The database object already exists, so we remove the
+                # arguments that only `create_{materialized}` accepts.
+                create_only = (
+                    inspect.signature(writer).parameters.keys()
+                    - inspect.signature(method).parameters.keys()
+                )
+                save_args = {
+                    k: v for k, v in self._save_args.items() if k not in create_only
+                }
+                method(self._table_name, data, **save_args)
             else:
                 raise DatasetError(
                     f"The {self.connection.name} backend for Ibis does "

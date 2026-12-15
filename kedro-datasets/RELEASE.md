@@ -15,6 +15,7 @@
 - Fixed experimental `safetensors.SafetensorsDataset` failing to save on Windows by writing the serialised bytes through the open file handle.
 - Added a pipeline regression test for saving `GeneratorVideo` outputs to `VideoDataset`. The underlying issue (#232) was fixed in Kedro 1.4.0.
 - Fixed `polars.EagerPolarsDataset` failing to save and load Delta tables with `file_format: delta`.
+- Fixed `ibis.TableDataset` failing to append or upsert to an existing table when `save_args` included arguments that only the backend's `create_table` method accepts, such as `temp` or `format`.
 - Fixed `snowflake.SnowparkTableDataset` reporting a table as missing when the existence check failed for another reason, such as a lost session or a suspended warehouse. Only Snowflake's "does not exist or not authorized" error now means the table is missing.
 
 ## Community contributions

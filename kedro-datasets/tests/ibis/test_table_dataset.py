@@ -136,7 +136,13 @@ class TestTableDataset:
         assert table_dataset.exists()
 
     @pytest.mark.parametrize(
-        "save_args", [{"materialized": "table", "mode": "append"}], indirect=True
+        "save_args",
+        [
+            {"materialized": "table", "mode": "append"},
+            # `insert` doesn't accept `temp`, unlike `create_table`.
+            {"materialized": "table", "mode": "append", "temp": False},
+        ],
+        indirect=True,
     )
     def test_save_mode_append(self, table_dataset, dummy_table):
         """Saving with mode=append should add rows to an existing table."""
@@ -186,13 +192,39 @@ class TestTableDataset:
         expected = pd.concat([df1, df2], ignore_index=True)
         assert_frame_equal(reloaded, expected)
 
+    @pytest.mark.parametrize(
+        "save_args",
+        [{"materialized": "table", "mode": "append", "using": "delta"}],
+        indirect=True,
+    )
+    def test_save_mode_append_with_backend_specific_arg(
+        self, mocker, table_dataset, dummy_table
+    ):
+        """Saving with mode=append should ignore `create_table`-only
+        arguments that a backend adds (e.g. `using` on Databricks)."""
+        create_table = table_dataset.connection.create_table
+        mocker.patch.object(
+            table_dataset.connection,
+            "create_table",
+            lambda name, obj, *, using, **kwargs: create_table(name, obj, **kwargs),
+        )
+
+        table_dataset.save(dummy_table)
+        table_dataset.save(dummy_table)
+
+        assert table_dataset.load().count().execute() == 4
+
     @pytest.mark.skipif(
         Version(ibis.__version__) < Version("12.0.0"),
         reason="upsert() was introduced in Ibis 12.0",
     )
     @pytest.mark.parametrize(
         "save_args",
-        [{"materialized": "table", "mode": "upsert", "on": "col1"}],
+        [
+            {"materialized": "table", "mode": "upsert", "on": "col1"},
+            # `upsert` doesn't accept `temp`, unlike `create_table`.
+            {"materialized": "table", "mode": "upsert", "on": "col1", "temp": False},
+        ],
         indirect=True,
     )
     def test_save_mode_upsert(self, table_dataset, dummy_table):

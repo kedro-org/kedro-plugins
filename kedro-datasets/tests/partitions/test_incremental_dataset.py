@@ -381,6 +381,22 @@ class TestIncrementalDatasetLocal:
             # all partitions were saved using the same version string
             assert actual_save_versions == {save_version}
 
+    def test_versioned_dataset_load_after_confirm(
+        self, tmp_path, partitioned_data_pandas
+    ):
+        """Test that a versioned dataset does not return confirmed partitions again."""
+        dataset_config = {"type": DATASET, "versioned": True}
+        IncrementalDataset(path=str(tmp_path), dataset=dataset_config).save(
+            partitioned_data_pandas
+        )
+
+        dataset = IncrementalDataset(path=str(tmp_path), dataset=dataset_config)
+        assert dataset.load().keys() == partitioned_data_pandas.keys()
+        dataset.confirm()
+
+        reloaded = IncrementalDataset(path=str(tmp_path), dataset=dataset_config)
+        assert reloaded.load() == {}
+
     def test_malformed_versioned_path(self, tmp_path):
         local_dir = tmp_path / "files"
         local_dir.mkdir()

@@ -238,7 +238,11 @@ class IncrementalDataset(PartitionedDataset):
             if checkpoint is None:
                 # nothing was processed yet
                 return True
-            partition_id = self._path_to_partition(partition)
+            # The checkpoint stores partition IDs, which for a versioned dataset
+            # come from the partition directory, not the versioned file inside it.
+            partition_id = self._path_to_partition(
+                _grandparent(partition) if dataset_is_versioned else partition
+            )
             return self._comparison_func(partition_id, checkpoint)
 
         self._cached_partitions = sorted(

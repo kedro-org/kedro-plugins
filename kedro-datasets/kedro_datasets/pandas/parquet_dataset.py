@@ -234,7 +234,10 @@ class ParquetDataset(AbstractVersionedDataset[pd.DataFrame, pd.DataFrame]):
         load_path = str(self._get_load_path())
 
         table = pq.read_table(
-            load_path, columns=self._load_args.get("columns"), use_threads=True
+            load_path,
+            columns=self._load_args.get("columns"),
+            use_threads=True,
+            filesystem=self._fs,
         )[:nrows]
         data_preview = table.to_pandas()
 

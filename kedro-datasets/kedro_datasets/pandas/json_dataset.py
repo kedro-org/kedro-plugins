@@ -207,9 +207,13 @@ class JSONDataset(AbstractVersionedDataset[pd.DataFrame, pd.DataFrame]):
         """
         # Create a copy, so it doesn't contaminate the original dataset
         dataset_copy = self._copy()
-        dataset_copy._load_args.setdefault("lines", True)  # type: ignore[attr-defined]
-        dataset_copy._load_args["nrows"] = nrows  # type: ignore[attr-defined]
-        preview_df = dataset_copy.load.__wrapped__(dataset_copy)  # type: ignore[attr-defined]
+        if dataset_copy._load_args.get("lines"):  # type: ignore[attr-defined]
+            # pandas can stop reading a JSON Lines file after `nrows` lines.
+            dataset_copy._load_args["nrows"] = nrows  # type: ignore[attr-defined]
+            preview_df = dataset_copy.load.__wrapped__(dataset_copy)  # type: ignore[attr-defined]
+        else:
+            # Other JSON layouts are a single document, so read it as `load` does.
+            preview_df = dataset_copy.load.__wrapped__(dataset_copy).head(nrows)  # type: ignore[attr-defined]
 
         preview_dict = preview_df.to_dict(orient="split")
 

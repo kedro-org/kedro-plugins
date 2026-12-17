@@ -183,6 +183,25 @@ class TestJSONDataset:
         assert len(preview_data["data"]) == 2
         assert inspect.signature(dataset.preview).return_annotation == "TablePreview"
 
+    @pytest.mark.parametrize(
+        "save_args", [{}, {"orient": "records"}, {"orient": "split"}]
+    )
+    def test_preview_json_document(self, tmp_path, save_args):
+        """Test that preview reads a JSON document in the layout `load` uses."""
+        data = pd.DataFrame({"col1": [1, 2, 3], "col2": ["a", "b", "c"]})
+        load_args = {"orient": save_args["orient"]} if save_args else {}
+        dataset = JSONDataset(
+            filepath=(tmp_path / "test.json").as_posix(),
+            load_args=load_args,
+            save_args=save_args,
+        )
+        dataset.save(data)
+
+        preview_data = dataset.preview(nrows=2)
+
+        assert preview_data["columns"] == ["col1", "col2"]
+        assert preview_data["data"] == [[1, "a"], [2, "b"]]
+
     def test_preview_json_lines(self, json_dataset, json_lines_data):
         json_dataset._filepath = json_lines_data
         json_dataset._load_args = {"lines": True}

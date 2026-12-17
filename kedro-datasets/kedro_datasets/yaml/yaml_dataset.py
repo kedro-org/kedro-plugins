@@ -169,4 +169,5 @@ class YAMLDataset(AbstractVersionedDataset[dict, dict]):
         """
         data = self.load.__wrapped__(self)  # type: ignore[attr-defined]
 
-        return JSONPreview(json.dumps(data))
+        # YAML can hold values JSON cannot, such as dates, so show those as strings.
+        return JSONPreview(json.dumps(data, default=str))

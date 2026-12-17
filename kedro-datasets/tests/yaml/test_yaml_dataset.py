@@ -235,3 +235,15 @@ class TestYAMLDatasetVersioned:
         assert (
             inspect.signature(yaml_dataset.preview).return_annotation == "JSONPreview"
         )
+
+    def test_preview_with_dates(self, filepath_yaml):
+        """Test that preview works for YAML holding values JSON has no type for."""
+        Path(filepath_yaml).write_text(
+            "start: 2024-01-01\nupdated: 2024-01-01 10:30:00\n", encoding="utf-8"
+        )
+        preview_data = YAMLDataset(filepath=filepath_yaml).preview()
+
+        assert json.loads(preview_data) == {
+            "start": "2024-01-01",
+            "updated": "2024-01-01 10:30:00",
+        }

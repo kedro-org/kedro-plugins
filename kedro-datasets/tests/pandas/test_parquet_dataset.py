@@ -251,6 +251,18 @@ class TestParquetDataset:
             == "TablePreview"
         )
 
+    def test_preview_remote_filepath(self, dummy_dataframe_preview):
+        """Test that preview reads through the dataset's filesystem, not the local disk."""
+        dataset = ParquetDataset(filepath="memory://bucket/preview.parquet")
+        dataset.save(dummy_dataframe_preview)
+        try:
+            previewed_data = dataset.preview(nrows=2)
+        finally:
+            dataset._fs.rm(str(dataset._filepath))
+
+        assert len(previewed_data["data"]) == 2
+        assert previewed_data["columns"] == list(dummy_dataframe_preview.columns)
+
     def test_pathlike_filepath(self, tmp_path, dummy_dataframe):
         """Test that os.PathLike filepaths are supported."""
         filepath = tmp_path / FILENAME

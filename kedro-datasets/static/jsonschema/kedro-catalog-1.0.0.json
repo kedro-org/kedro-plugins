@@ -2514,6 +2514,10 @@
                 "type": "boolean",
                 "description": "If True, any existing partitions will be removed."
               },
+              "skip_existing": {
+                "type": "boolean",
+                "description": "If True, partitions that already exist are not saved\nagain, and their lazy data is not evaluated. Cannot be combined\nwith ``overwrite=True``. Defaults to False."
+              },
               "save_lazily": {
                 "type": "boolean",
                 "description": "Parameter to enable/disable lazy saving, the default is True. Meaning that if callable object\nis passed as data to save, the partition\u2019s data will not be materialised until it is time to write.\nLazy saving example:\nhttps://docs.kedro.org/en/stable/catalog-data/partitioned_and_incremental_datasets/#partitioned-dataset-lazy-saving"

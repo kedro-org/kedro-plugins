@@ -146,6 +146,7 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
         load_args: dict[str, Any] | None = None,
         fs_args: dict[str, Any] | None = None,
         overwrite: bool = False,
+        skip_existing: bool = False,
         save_lazily: bool = True,
         metadata: dict[str, Any] | None = None,
     ) -> None:
@@ -187,6 +188,9 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
             fs_args: Extra arguments to pass into underlying filesystem class constructor
                 (e.g. `{"project": "my-project"}` for ``GCSFileSystem``).
             overwrite: If True, any existing partitions will be removed.
+            skip_existing: If True, partitions that already exist are not saved
+                again, and their lazy data is not evaluated. Cannot be combined
+                with ``overwrite=True``. Defaults to False.
             save_lazily: Parameter to enable/disable lazy saving, the default is True. Meaning that if callable object
                 is passed as data to save, the partition’s data will not be materialised until it is time to write.
                 Lazy saving example:
@@ -196,15 +200,20 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
 
         Raises:
             DatasetError: If versioning is enabled for the underlying dataset.
+            DatasetError: If both ``overwrite`` and ``skip_existing`` are True.
         """
         # for performance reasons
         from fsspec.utils import infer_storage_options  # noqa: PLC0415
 
         super().__init__()
 
+        if overwrite and skip_existing:
+            raise DatasetError("'overwrite' and 'skip_existing' cannot both be True.")
+
         self._path = os.fspath(path)
         self._filename_suffix = filename_suffix
         self._overwrite = overwrite
+        self._skip_existing = skip_existing
         self._protocol = infer_storage_options(self._path)["protocol"]
         self._cached_partitions: list[str] | None = None
         self._save_lazily = save_lazily
@@ -322,6 +331,12 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
         return partitions
 
     def save(self, data: dict[str, Any]) -> None:
+        if self._skip_existing:
+            # Clear the whole listing cache, including nested and versioned
+            # folders, so partitions removed outside fsspec are not skipped.
+            self._filesystem.invalidate_cache()
+        skipped = 0
+
         if self._overwrite and self._filesystem.exists(self._normalized_path):
             self._filesystem.rm(self._normalized_path, recursive=True)
 
@@ -331,9 +346,16 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
             # join the protocol back since tools like PySpark may rely on it
             kwargs[self._filepath_arg] = self._join_protocol(partition)
             dataset = self._dataset_type(**kwargs)  # type: ignore
+            if self._skip_existing and dataset.exists():
+                skipped += 1
+                continue
             if callable(partition_data) and self._save_lazily:
                 partition_data = partition_data()  # noqa: PLW2901
             dataset.save(partition_data)
+        if skipped:
+            self._logger.info(
+                "Skipped %d of %d partitions that already exist.", skipped, len(data)
+            )
         self._invalidate_caches()
 
     def _describe(self) -> dict[str, Any]:

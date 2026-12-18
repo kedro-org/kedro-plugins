@@ -46,5 +46,7 @@ jobs:
           cd kedro-datasets && uv pip install -e ".[docs]"
 
       - name: Build docs with Zensical
+        # Also generates the Markdown for AI agents, and fails if docs/llms.txt is out of
+        # date with the nav or the build.
         run: |
           make build-datasets-docs

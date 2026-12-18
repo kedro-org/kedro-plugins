@@ -1,3 +1,7 @@
+---
+description: "API reference for `pandas.XMLDataset`, which loads and saves XML files as pandas DataFrames."
+---
+
 # XMLDataset
 
 `XMLDataset` loads and saves data to/from XML files using pandas.

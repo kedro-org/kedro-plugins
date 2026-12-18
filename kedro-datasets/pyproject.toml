@@ -196,7 +196,7 @@ polars = [
 redis-pickledataset = ["redis~=4.1"]
 redis = ["kedro-datasets[redis-pickledataset]"]
 
-snowflake-snowparktabledataset = ["snowflake-snowpark-python>=1.23"]
+snowflake-snowparktabledataset = ["snowflake-snowpark-python>=1.23; python_version < '3.15'"]
 snowflake = ["kedro-datasets[snowflake-snowparktabledataset]"]
 
 svmlight-svmlightdataset = ["scikit-learn>=1.0.2", "scipy>=1.7.3"]
@@ -215,15 +215,15 @@ yaml-yamldataset = ["kedro-datasets[pandas-base]", "PyYAML>=4.2, <7.0"]
 yaml = ["kedro-datasets[yaml-yamldataset]"]
 
 # Experimental Datasets
-chromadb-dataset = ["chromadb>=1.0.0"]
+chromadb-dataset = ["chromadb>=1.0.0; python_version < '3.15'"]
 chromadb = ["kedro-datasets[chromadb-dataset]"]
 
-darts-torch-model-dataset = ["u8darts[all]"]
+darts-torch-model-dataset = ["u8darts[all]; python_version < '3.15'"]
 darts = ["kedro-datasets[darts-torch-model-dataset]"]
 databricks-externaltabledataset = ["kedro-datasets[hdfs-base,s3fs-base]"]
-faiss-dataset = ["faiss-cpu"]
+faiss-dataset = ["faiss-cpu; python_version < '3.15' or platform_system != 'Windows'"]
 faiss = ["kedro-datasets[faiss-dataset]"]
-feast = ["feast[gcp]>=0.64.0"]
+feast = ["feast[gcp]>=0.64.0; python_version < '3.15'"]
 langchain-promptdataset = ["langchain>=0.3.0"]
 langchain = ["kedro-datasets[langchain-chatopenaidataset,langchain-openaiembeddingsdataset,langchain-chatanthropicdataset,langchain-chatcoheredataset, langchain-promptdataset]"]
 langfuse-evaluationdataset = ["langfuse>=3.14.0,<4.10"]  # 4.10 made DatasetItem.media_references required, breaking EvaluationDataset.load()
@@ -232,10 +232,10 @@ langfuse-tracedataset = ["langfuse>=2.0.0"]
 langfuse-tracedataset-autogen = ["langfuse>=2.0.0", "opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http"]
 langfuse = ["kedro-datasets[langfuse-evaluationdataset,langfuse-promptdataset,langfuse-tracedataset,langfuse-tracedataset-autogen]", "openai>=2.3.0", "langchain>=0.2.0, <1.0"]
 mlrun = ["mlrun>=1.10.0"]
-opik-evaluationdataset = ["opik>=1.8.0"]
-opik-promptdataset = ["opik>=1.8.0"]
-opik-tracedataset = ["opik>=1.11.0"]
-opik-tracedataset-autogen = ["opik>=1.11.0", "opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http"]
+opik-evaluationdataset = ["opik>=1.8.0; python_version < '3.15'"]
+opik-promptdataset = ["opik>=1.8.0; python_version < '3.15'"]
+opik-tracedataset = ["opik>=1.11.0; python_version < '3.15'"]
+opik-tracedataset-autogen = ["opik>=1.11.0; python_version < '3.15'", "opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http"]
 opik = ["kedro-datasets[opik-evaluationdataset, opik-promptdataset, opik-tracedataset, opik-tracedataset-autogen]", "openai>=2.3.0", "langchain>=0.2.0"]
 
 netcdf-netcdfdataset = ["h5netcdf>=1.2.0","netcdf4>=1.6.4","xarray>=2023.1.0"]
@@ -258,7 +258,7 @@ safetensors = ["kedro-datasets[safetensors-safetensorsdataset]"]
 video-videodataset = ["opencv-python~=4.13.0.92"]
 video = ["kedro-datasets[video-videodataset]"]
 
-weaviate-dataset = ["weaviate-client>=4.0"]
+weaviate-dataset = ["weaviate-client>=4.4.0"]  # uv can otherwise fall back to the 4.4b6 pre-release, which fails to import
 weaviate = ["kedro-datasets[weaviate-dataset]"]
 
 # Docs requirements
@@ -273,14 +273,17 @@ docs = [
    "Jinja2<3.2.0",
    "black",
    "ruff",
+   "beautifulsoup4",  # Markdown copies of the docs for AI agents (tools/emit_agent_markdown.py).
+   "markdownify",
 ]
 
 # Test requirements
 test = [
     "accelerate<0.32",  # Temporary pin
     "adlfs~=2023.1",
+    "beautifulsoup4",  # tests/tools: Markdown copies of the docs for AI agents.
     "biopython~=1.73",
-    "chromadb>=1.0.0",
+    "chromadb>=1.0.0; python_version < '3.15'",
     "cloudpickle~=2.2.1; python_version < '3.14'",
     "cloudpickle>=3.1.2; python_version >= '3.14'",
     "compress-pickle[lz4]~=2.1.0",
@@ -291,7 +294,7 @@ test = [
     "delta-spark>=4.0, <4.1; python_version >= '3.12'",
     "dill~=0.3.1; python_version < '3.14'",
     "dill~=0.4.1; python_version >= '3.14'",  # Python 3.14 Pickler compatibility
-    "duckdb>=1.4.0, <2.0",  # https://github.com/ibis-project/ibis/issues/12196
+    "duckdb>=1.4.0, <2.0; python_version < '3.15'",  # https://github.com/ibis-project/ibis/issues/12196
     "fastexcel",
     "filelock>=3.4.0, <4.0",
     "fiona>=1.8, <2.0; python_version < '3.14'",
@@ -299,7 +302,7 @@ test = [
     "geopandas>=0.8.0, <2.0",
     "hdfs>=2.5.8, <3.0",
     "holoviews>=1.13.0",
-    "ibis-framework[duckdb,examples]",
+    "ibis-framework[duckdb,examples]; python_version < '3.15'",
     "sqlglot<30.18.0",  # https://github.com/ibis-project/ibis/issues/12101
     "ipython>=7.31.1, <8.0",
     "jsonschema>=4.0,<5.0",
@@ -313,6 +316,7 @@ test = [
     "langchain-community>=0.2.0",
     "lxml~=5.0; python_version < '3.14'",
     "lxml>=6.1,<7.0; python_version >= '3.14'",
+    "markdownify",  # tests/tools: Markdown copies of the docs for AI agents.
     "matplotlib>=3.5, <4.0",
     "memory_profiler>=0.50.0, <1.0",
     "moto==5.0.0",
@@ -338,7 +342,7 @@ test = [
     "requests-mock~=1.6",
     "requests~=2.20",
     "s3fs>=2021.04",
-    "snowflake-snowpark-python>=1.23",
+    "snowflake-snowpark-python>=1.23; python_version < '3.15'",
     "scikit-learn>=1.0.2,<2",
     "scipy>=1.7.3",
     "packaging",
@@ -378,8 +382,8 @@ lint = [
 
 # Experimental dataset requirements
 experimental = [
-    "weaviate-client>=4.0",
-    "faiss-cpu",
+    "weaviate-client>=4.4.0",  # uv can otherwise fall back to the 4.4b6 pre-release, which fails to import
+    "faiss-cpu; python_version < '3.15' or platform_system != 'Windows'",
     "langchain-openai",
     "langchain-cohere",
     "langchain-anthropic",
@@ -389,24 +393,25 @@ experimental = [
     "netcdf4>=1.6.4",
     "xarray>=2023.1.0",
     "rioxarray",
-    "feast[gcp]>=0.64.0",
+    "feast[gcp]>=0.64.0; python_version < '3.15'",
     "google-cloud-bigquery>=3.0",
     "pandas-gbq>=0.12.0",
     "torch",
+    "safetensors",  # previously only pulled in via darts, which is not installed on 3.15
     "opencv-python~=4.13.0.92",
     "prophet>=1.1.5",
-    "opik",
+    "opik; python_version < '3.15'",
     "optuna",
-    "u8darts[all]",
-    "numpy<2.5",  # numba (pulled in via darts -> shap) does not support numpy 2.5 yet
+    "u8darts[all]; python_version < '3.15'",
+    "numpy<2.5; python_version < '3.15'",  # numba (pulled in via darts -> shap) does not support numpy 2.5 yet
     "pypdf>=3.0.0",
     "polars>=1.0",
     "SQLAlchemy>=1.4",
 ]
 
 experimental_test = [
-    "weaviate-client>=4.0",
-    "faiss-cpu",
+    "weaviate-client>=4.4.0",  # uv can otherwise fall back to the 4.4b6 pre-release, which fails to import
+    "faiss-cpu; python_version < '3.15' or platform_system != 'Windows'",
     "delta-spark>=1.0, <3.0; python_version <= '3.11'",
     "delta-spark>=4.0, <4.1; python_version >= '3.12'",
     "langchain-openai",
@@ -420,13 +425,14 @@ experimental_test = [
     "netcdf4>=1.6.4, <1.7.4",
     "xarray>=2023.1.0",
     "rioxarray",
-    "feast[gcp]>=0.64.0",
+    "feast[gcp]>=0.64.0; python_version < '3.15'",
     "google-cloud-bigquery>=3.0",
     "pandas-gbq>=0.12.0",
     "torch",
+    "safetensors",  # previously only pulled in via darts, which is not installed on 3.15
     "opencv-python~=4.13.0.92",
     "prophet>=1.1.5",
-    "opik",
+    "opik; python_version < '3.15'",
     "optuna",
     "pyspark>=3.4, <4.0; python_version == '3.11'",
     "pyspark>=4.0; python_version >= '3.12'",
@@ -434,21 +440,24 @@ experimental_test = [
     "pytest-mock>=3.17,<4.0",
     "pytest-xdist[psutil]>=3.0,<4.0",
     "pytest>=9.2,<10.0",
-    "u8darts[all]",
-    "numpy<2.5",  # numba (pulled in via darts -> shap) does not support numpy 2.5 yet
+    "u8darts[all]; python_version < '3.15'",
+    "numpy<2.5; python_version < '3.15'",  # numba (pulled in via darts -> shap) does not support numpy 2.5 yet
     "pypdf>=3.0.0",
     "moto==5.0.0",
     "gcsfs>=2023.1",
     "s3fs>=2021.04",
     "reportlab>=3.6.0",
-    "chromadb>=1.0.0",
-    "litellm<1.80.12; python_version >= '3.14'",  # For compatibility with chromadb's opentelemetry-proto
+    "chromadb>=1.0.0; python_version < '3.15'",
+    "litellm<1.80.12; python_version == '3.14'",  # For compatibility with chromadb's opentelemetry-proto
     "dask[complete]>=2021.10",
     "polars>=1.0",
     "SQLAlchemy>=1.4",
     # scipy is pulled transitively which has no cp314 wheel and
     # fails to build from source in CI 1.16.0 is the first release with cp314 wheels.
     "scipy>=1.16.0; python_version >= '3.14'",
+    # grpcio 1.84.0 is the first release with cp315 wheels. Some weaviate-client releases
+    # cap grpcio<1.80, so without this pin uv could pick one of those and build grpcio.
+    "grpcio>=1.84.0; python_version >= '3.15'",
 ]
 
 # All requirements
@@ -513,7 +522,7 @@ select = [
 ignore = ["E501", "F401"]  # Black takes care of line-too-long
 
 [tool.ruff.lint.per-file-ignores]
-"{tests,docs,kedro_datasets_experimental/tests}/*" = ["PLR2004", "PLR0913", "T201"]
+"{tests,docs,tools,kedro_datasets_experimental/tests}/*" = ["PLR2004", "PLR0913", "T201"]
 "*/{__init__.py}" = ["F821"] # temporarily ignore ruff undefined name errors for dataset aliases
 
 [tool.mypy]

@@ -67,7 +67,6 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
               index: true
           filename_suffix: '.dat'
           save_lazily: True
-          skip_existing: True
         ```
 
         Using the [Python API](https://docs.kedro.org/en/stable/catalog-data/advanced_data_catalog_usage/):
@@ -189,15 +188,9 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
             fs_args: Extra arguments to pass into underlying filesystem class constructor
                 (e.g. `{"project": "my-project"}` for ``GCSFileSystem``).
             overwrite: If True, any existing partitions will be removed.
-            skip_existing: If True, skip partitions for which the underlying
-                dataset's ``exists()`` returns True, without evaluating their
-                lazy data or writing them again. Defaults to False. Cannot be
-                combined with ``overwrite=True``. For versioned datasets,
-                ``exists()`` checks the latest load version. Datasets without
-                an existence implementation are treated as missing. Existence
-                does not guarantee completeness or freshness: remove incomplete
-                outputs before retrying, and disable skipping to recompute data.
-                The existence check and write are not atomic across concurrent writers.
+            skip_existing: If True, partitions that already exist are not saved
+                again, and their lazy data is not evaluated. Cannot be combined
+                with ``overwrite=True``. Defaults to False.
             save_lazily: Parameter to enable/disable lazy saving, the default is True. Meaning that if callable object
                 is passed as data to save, the partition’s data will not be materialised until it is time to write.
                 Lazy saving example:
@@ -206,6 +199,7 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
                 This is ignored by Kedro, but may be consumed by users or external plugins.
 
         Raises:
+            DatasetError: If versioning is enabled for the underlying dataset.
             DatasetError: If both ``overwrite`` and ``skip_existing`` are True.
         """
         # for performance reasons
@@ -338,7 +332,10 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
 
     def save(self, data: dict[str, Any]) -> None:
         if self._skip_existing:
-            self._invalidate_caches()
+            # Clear the whole listing cache, including nested and versioned
+            # folders, so partitions removed outside fsspec are not skipped.
+            self._filesystem.invalidate_cache()
+        skipped = 0
 
         if self._overwrite and self._filesystem.exists(self._normalized_path):
             self._filesystem.rm(self._normalized_path, recursive=True)
@@ -350,10 +347,15 @@ class PartitionedDataset(AbstractDataset[dict[str, Any], dict[str, Callable[[], 
             kwargs[self._filepath_arg] = self._join_protocol(partition)
             dataset = self._dataset_type(**kwargs)  # type: ignore
             if self._skip_existing and dataset.exists():
+                skipped += 1
                 continue
             if callable(partition_data) and self._save_lazily:
                 partition_data = partition_data()  # noqa: PLW2901
             dataset.save(partition_data)
+        if skipped:
+            self._logger.info(
+                "Skipped %d of %d partitions that already exist.", skipped, len(data)
+            )
         self._invalidate_caches()
 
     def _describe(self) -> dict[str, Any]:

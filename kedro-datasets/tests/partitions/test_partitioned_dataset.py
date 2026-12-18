@@ -204,8 +204,9 @@ class TestPartitionedDatasetLocal:
         expected_data = partitioned_data_pandas["p2.csv"] if skip_existing else new_data
         assert_frame_equal(pds.load()["p2"](), expected_data)
 
-    def test_skip_existing_does_not_evaluate_lazy_data(self, local_csvs):
+    def test_skip_existing_does_not_evaluate_lazy_data(self, local_csvs, caplog):
         """Test that skipped partitions do not have their data computed"""
+        caplog.set_level(logging.INFO)
         pds = PartitionedDataset(
             path=str(local_csvs),
             dataset="pandas.CSVDataset",
@@ -222,6 +223,7 @@ class TestPartitionedDatasetLocal:
 
         assert evaluated == ["computed"]
         assert (local_csvs / "new" / "data.csv").is_file()
+        assert "Skipped 1 of 2 partitions that already exist." in caplog.text
 
     def test_skip_existing_with_overwrite(self, tmp_path):
         with pytest.raises(DatasetError, match="'overwrite' and 'skip_existing'"):
@@ -801,6 +803,22 @@ class TestPartitionedDatasetS3:
             for partition_id in loaded_partitions
         ]
         mocked_ds.assert_has_calls(expected, any_order=True)
+
+    def test_skip_existing_after_partition_deleted_outside_fsspec(
+        self, mocked_csvs_in_s3, mocked_s3_bucket
+    ):
+        pds = PartitionedDataset(
+            path=mocked_csvs_in_s3, dataset="pandas.CSVDataset", skip_existing=True
+        )
+        first = pd.DataFrame({"foo": [1], "bar": ["a"]})
+        second = pd.DataFrame({"foo": [2], "bar": ["b"]})
+        pds.save({"nested/data.csv": first})
+        pds.load()
+
+        mocked_s3_bucket.delete_object(Bucket=BUCKET_NAME, Key="csvs/nested/data.csv")
+        pds.save({"nested/data.csv": second})
+
+        assert_frame_equal(pds.load()["nested/data.csv"](), second)
 
     @pytest.mark.parametrize("dataset", S3_DATASET_DEFINITION)
     def test_save(self, dataset, mocked_csvs_in_s3):

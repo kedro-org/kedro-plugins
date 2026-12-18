@@ -3,6 +3,7 @@
 - Added a `query` argument to `spark.SparkJDBCDataset` to load the result of a SQL query through Spark's JDBC `query` option instead of a whole table.
 - Dropped support for Python 3.10 (EOL Oct 2026). Minimum supported version is now 3.11.
 - Enabled `snowflake.SnowparkTableDataset` tests in CI on Python 3.12, 3.13 and 3.14, and updated the docs to remove the note that Python 3.12 is unsupported.
+- Added a `skip_existing` option to `partitions.PartitionedDataset` to skip partitions that already exist when saving, without evaluating their lazy data.
 
 ## Breaking changes
 - `partitions.IncrementalDataset.load()` now returns lazy partition load functions (`dict[str, Callable[[], Any]]`), matching `PartitionedDataset.load()`, rather than eagerly loaded data objects. Nodes consuming it must now call each function to get the data, e.g. `{k: f() for k, f in partitions.items()}`.
@@ -18,6 +19,7 @@
 - [AAKASH S S](https://github.com/aakash1552005)
 - [Dhruv Gupta](https://github.com/DG47)
 - [Eric Del Orefice](https://github.com/ericdelorefice)
+- [Shizoqua](https://github.com/Shizoqua)
 
 
 # Release 10.0.0
@@ -26,7 +28,6 @@
 - Added source-based generation and CI validation for the Kedro catalog JSON schema.
 - Added support for configuring external Hive table locations in `spark.SparkHiveDataset` through `save_args.path`.
 - Added standard Kedro versioning support to the experimental `netcdf.NetCDFDataset`, including local and remote (S3) files.
-- Added `skip_existing=True` to `partitions.PartitionedDataset` to preserve existing outputs and avoid recomputing their lazy data when retrying a save.
 
 ## Breaking changes
 

@@ -199,3 +199,72 @@ def test_is_memory_dataset(
             assert _is_memory_dataset(mock_catalog, node_name)
         else:
             assert not _is_memory_dataset(mock_catalog, node_name)
+
+
+def test_group_memory_nodes_merges_groups_that_depend_on_each_other():
+    """A and B share a MemoryDataset, but B also needs C, which needs A.
+    A and B cannot run as one task before or after C, so all three must be
+    one group, otherwise the group dependencies form a cycle."""
+
+    def split(x):
+        return x, x
+
+    def identity(x):
+        return x
+
+    def first(x, y):
+        return x
+
+    pipeline = Pipeline(
+        [
+            node(split, "ds1", ["ds_memory", "ds2"], name="a"),
+            node(identity, "ds2", "ds3", name="c"),
+            node(first, ["ds_memory", "ds3"], "ds4", name="b"),
+        ]
+    )
+    catalog = mock_data_catalog(
+        ["ds1", "ds2", "ds3", "ds4", "ds_memory"], {"ds_memory"}
+    )
+
+    result = group_memory_nodes(catalog, pipeline)
+
+    assert [sorted(group.nodes) for group in result] == [["a", "b", "c"]]
+    assert result[0].dependencies == []
+
+
+def test_group_memory_nodes_keeps_other_groups_around_a_merged_cycle():
+    """The cycle a -> c -> b (with a and b sharing a MemoryDataset) is merged.
+    A node reading from the merged group depends on it, and an unrelated node
+    keeps its own group."""
+
+    def split(x):
+        return x, x
+
+    def identity(x):
+        return x
+
+    def first(x, y):
+        return x
+
+    pipeline = Pipeline(
+        [
+            node(split, "ds1", ["ds_memory", "ds2"], name="a"),
+            node(identity, "ds2", "ds3", name="c"),
+            node(first, ["ds_memory", "ds3"], "ds4", name="b"),
+            node(identity, "ds4", "ds5", name="d"),
+            node(identity, "ds6", "ds7", name="e"),
+        ]
+    )
+    catalog = mock_data_catalog(
+        ["ds1", "ds2", "ds3", "ds4", "ds5", "ds6", "ds7", "ds_memory"],
+        {"ds_memory"},
+    )
+
+    result = group_memory_nodes(catalog, pipeline)
+
+    groups = {tuple(sorted(group.nodes)): group for group in result}
+    assert set(groups) == {("a", "b", "c"), ("d",), ("e",)}
+    merged_name = groups[("a", "b", "c")].name
+    assert groups[("d",)].dependencies == [merged_name]
+    assert groups[("e",)].dependencies == []
+    assert groups[("a", "b", "c")].dependencies == []

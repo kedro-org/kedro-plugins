@@ -54,6 +54,49 @@ def create_adjacency_list(
     return adj_list, parent_to_children
 
 
+def _merge_dependent_components(
+    con_components: dict[str, int], parent_to_children: dict[str, set]
+) -> None:
+    """
+    Merge components that depend on each other, in place.
+
+    Two components can depend on each other through non-memory datasets, e.g.
+    A -> memory -> B with A -> file -> C -> file -> B puts A and B together and
+    leaves C both after and before them. Such components can only run as one
+    task, so every component on a dependency cycle is merged into one.
+    Reachability is worked out per component, which is fine for the small
+    group graphs a pipeline has.
+    """
+    edges: dict[int, set[int]] = {
+        component: set() for component in con_components.values()
+    }
+    for parent, children in parent_to_children.items():
+        for child in children:
+            if con_components[parent] != con_components[child]:
+                edges[con_components[parent]].add(con_components[child])
+
+    reachable: dict[int, set[int]] = {}
+    for start in edges:
+        seen: set[int] = set()
+        stack = [start]
+        while stack:
+            for nxt in edges[stack.pop()]:
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        reachable[start] = seen
+
+    merged_into = {
+        component: min(
+            {component}
+            | {other for other in reachable[component] if component in reachable[other]}
+        )
+        for component in edges
+    }
+    for node_name, component in con_components.items():
+        con_components[node_name] = merged_into[component]
+
+
 def group_memory_nodes(
     catalog: CatalogProtocol | DataCatalog, pipeline: Pipeline
 ) -> list[GroupedNodes]:
@@ -84,10 +127,13 @@ def group_memory_nodes(
             dfs(node_name, cur_component)
             cur_component += 1
 
+    _merge_dependent_components(con_components, parent_to_children)
+
     # Join nodes based on connected components
-    groups: list[list[str]] = [[] for _ in range(cur_component)]
+    groups_by_component: dict[int, list[str]] = {}
     for node_name, component in con_components.items():
-        groups[component].append(node_name)
+        groups_by_component.setdefault(component, []).append(node_name)
+    groups = list(groups_by_component.values())
 
     old_name_to_group = {}
     grouped_by_memory: dict[str, GroupedNodes] = {}

@@ -170,7 +170,7 @@ Nodes that are connected through `MemoryDataset`s can be grouped together using 
 kedro airflow create --group-by memory
 ```
 
-This preserves the option to have logical separation in Kedro, with little computational overhead. Nodes connected via `MemoryDataset`s will be combined into a single Airflow task.
+This preserves the option to have logical separation in Kedro, with little computational overhead. Nodes connected via `MemoryDataset`s will be combined into a single Airflow task. If two such groups depend on each other through other datasets, every node on that dependency cycle is combined into the same task as well, so the DAG has no cycle.
 
 #### Grouping by namespace
 

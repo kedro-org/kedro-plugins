@@ -27,6 +27,7 @@ Name | Description
 [opik.PromptDataset](opik.PromptDataset.md) | ``PromptDataset`` manages prompts with Opik versioning support, returning either raw SDK objects or LangChain templates.
 [opik.TraceDataset](opik.TraceDataset.md) | ``TraceDataset`` provides Opik tracing clients for observability and monitoring.
 [optuna.StudyDataset](optuna.StudyDataset.md) | ``StudyDataset`` loads/saves an Optuna study, enabling distributed hyperparameter tuning.
+[partitions.ParallelPartitionedDataset](partitions.ParallelPartitionedDataset.md) | ``ParallelPartitionedDataset`` extends ``PartitionedDataset`` to save partitions concurrently using a thread pool, with optional per-partition error logging.
 [pypdf.PDFDataset](pypdf.PDFDataset.md) | ``PDFDataset`` loads data from PDF files using pypdf to extract text from pages. Read-only dataset.
 [polars.PolarsDatabaseDataset](polars.PolarsDatabaseDataset.md) | ``PolarsDatabaseDataset`` implementation to access databases as Polars DataFrames. Loads from a SQL query, a `.sql` file (local or fsspec-backed), or a plain `table_name`; saves to a database table.
 [prophet.ProphetModelDataset](prophet.ProphetModelDataset.md) | ``ProphetModelDataset`` loads/saves Facebook Prophet models to a JSON file using an underlying filesystem (e.g., local, S3, GCS). It uses Prophet's built-in serialisation to handle the JSON file.

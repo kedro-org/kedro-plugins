@@ -16,11 +16,13 @@
 - Added a pipeline regression test for saving `GeneratorVideo` outputs to `VideoDataset`. The underlying issue (#232) was fixed in Kedro 1.4.0.
 - Fixed `polars.EagerPolarsDataset` failing to save and load Delta tables with `file_format: delta`.
 - Fixed `snowflake.SnowparkTableDataset` reporting a table as missing when the existence check failed for another reason, such as a lost session or a suspended warehouse. Only Snowflake's "does not exist or not authorized" error now means the table is missing.
+- Fixed `geopandas.GenericDataset.release()` not clearing the cached version, so a released dataset kept loading the old version after a newer one was saved elsewhere.
 
 ## Community contributions
 - [AAKASH S S](https://github.com/aakash1552005)
 - [Dhruv Gupta](https://github.com/DG47)
 - [Eric Del Orefice](https://github.com/ericdelorefice)
+- [Martin Rosende](https://github.com/martin-rosende)
 
 
 # Release 10.0.0

@@ -206,6 +206,7 @@ class GenericDataset(
         }
 
     def _release(self) -> None:
+        super()._release()
         self.invalidate_cache()
 
     def invalidate_cache(self) -> None:

@@ -1,5 +1,6 @@
 # Upcoming release
 ## Major features and improvements
+- Added experimental `partitions.ParallelPartitionedDataset` to save partitions concurrently using a thread pool, with optional per-partition error logging.
 - Added a `query` argument to `spark.SparkJDBCDataset` to load the result of a SQL query through Spark's JDBC `query` option instead of a whole table.
 - Dropped support for Python 3.10 (EOL Oct 2026). Minimum supported version is now 3.11.
 - Enabled `snowflake.SnowparkTableDataset` tests in CI on Python 3.12, 3.13 and 3.14, and updated the docs to remove the note that Python 3.12 is unsupported.
@@ -21,6 +22,7 @@
 - [AAKASH S S](https://github.com/aakash1552005)
 - [Dhruv Gupta](https://github.com/DG47)
 - [Eric Del Orefice](https://github.com/ericdelorefice)
+- [Sheng-Wei Peng](https://github.com/shengwei-peng)
 
 
 # Release 10.0.0

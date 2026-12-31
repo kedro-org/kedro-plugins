@@ -199,6 +199,9 @@ nav = [
         {"Optuna" = [
           {"optuna.StudyDataset" = "api/kedro_datasets_experimental/optuna.StudyDataset.md"}
         ]},
+        {"Partitions" = [
+          {"partitions.ParallelPartitionedDataset" = "api/kedro_datasets_experimental/partitions.ParallelPartitionedDataset.md"}
+        ]},
         {"PyPDF" = [
           {"pypdf.PDFDataset" = "api/kedro_datasets_experimental/pypdf.PDFDataset.md"}
         ]},

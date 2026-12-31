@@ -184,7 +184,7 @@ class APIDataset(AbstractDataset[None, requests.Response]):
         self._send_individually = False
 
         if method == "GET":
-            self._params = load_args or {}
+            self._params = dict(load_args or {})
 
         elif method in ["PUT", "POST"]:
             self._params = deepcopy(self.DEFAULT_SAVE_ARGS)

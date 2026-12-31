@@ -202,14 +202,13 @@ def create(  # noqa: PLR0913, PLR0912
         if pipeline is None:
             raise KedroCliError(f"Pipeline {name} not found.")
 
-        # Obtain the file name
+        # The DAG name must be unique per environment and pipeline
         dag_name = package_name
         if env != DEFAULT_RUN_ENV:
             dag_name += f"_{env}"
         if name != DEFAULT_PIPELINE:
             dag_name += f"_{name}"
-        dag_name += "_dag.py"
-        dag_filename = dags_folder / dag_name
+        dag_filename = dags_folder / f"{dag_name}_dag.py"
 
         if tags:
             pipeline = pipeline.only_nodes_with_tags(*tags)  # noqa: PLW2901
@@ -223,7 +222,7 @@ def create(  # noqa: PLR0913, PLR0912
             )
 
         template.stream(
-            dag_name=package_name,
+            dag_name=dag_name,
             node_objs=node_objs,
             env=env,
             pipeline_name=name,

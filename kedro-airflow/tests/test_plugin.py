@@ -599,3 +599,26 @@ def test_mixed_grouping_renders_both_branches():
     )
     # Dependency wiring between the two group types
     assert 'tasks["data-engineering"] >> tasks["split-train-evaluate"]' in dag_content
+
+
+def test_create_airflow_dags_have_unique_dag_ids(cli_runner, metadata):
+    """Check that DAGs of different pipelines and environments do not share a `dag_id`."""
+    dags_folder = metadata.project_path / "airflow_dags"
+    expected_dag_ids = {
+        "fake_project_dag.py": "fake-project",
+        "fake_project_ds_dag.py": "fake-project-ds",
+        "fake_project_base_dag.py": "fake-project-base",
+        "fake_project_base_ds_dag.py": "fake-project-base-ds",
+    }
+
+    for command in (
+        ["airflow", "create", "--all"],
+        ["airflow", "create", "--all", "--env", "base"],
+    ):
+        result = cli_runner.invoke(commands, command, obj=metadata)
+        assert result.exit_code == 0, (result.exit_code, result.stdout)
+
+    for file_name, dag_id in expected_dag_ids.items():
+        dag_file = dags_folder / file_name
+        assert f'dag_id="{dag_id}",' in dag_file.read_text(encoding="utf-8")
+        dag_file.unlink()

@@ -1,5 +1,6 @@
 # Upcoming Release
 * Dropped support for Python 3.10 (EOL Oct 2026). Minimum supported version is now 3.11.
+* Fixed `kedro airflow create` giving every DAG of a project the same `dag_id`. The `dag_id` now includes the environment and the pipeline name, like the file name. The DAG of the default pipeline in the `local` environment keeps its `dag_id`.
 
 # Release 0.11.0
 * Migrated default DAG template to use the TaskFlow API (`@dag`/`@task`). The template now imports from `airflow.sdk`, which requires Apache Airflow 3.x; Airflow 2.x is no longer supported.

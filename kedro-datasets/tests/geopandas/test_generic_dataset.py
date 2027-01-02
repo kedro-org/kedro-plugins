@@ -287,6 +287,19 @@ class TestGenericDatasetVersioned:
         reloaded_df = versioned_geojson_dataset.load()
         assert_frame_equal(reloaded_df, dummy_dataframe)
 
+    def test_release_clears_version_cache(self, filepath_geojson, dummy_dataframe):
+        """Test that a released dataset loads a version saved by another instance."""
+        dataset = GenericDataset(filepath=filepath_geojson, version=Version(None, None))
+        dataset.save(dummy_dataframe)
+
+        new_version = "2999-01-01T00.00.00.000Z"
+        GenericDataset(
+            filepath=filepath_geojson, version=Version(None, new_version)
+        ).save(dummy_dataframe)
+
+        dataset.release()
+        assert dataset.resolve_load_version() == new_version
+
     def test_no_versions(self, versioned_geojson_dataset):
         """Check the error if no versions are available for load."""
         pattern = r"Did not find any versions for kedro_datasets.geopandas.generic_dataset.GenericDataset\(.+\)"

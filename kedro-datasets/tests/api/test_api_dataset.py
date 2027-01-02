@@ -112,6 +112,12 @@ class TestAPIDataset:
                 url=TEST_URL, method=TEST_METHOD, load_args={"auth": []}, credentials={}
             )
 
+    def test_load_args_not_modified(self):
+        """Creating a dataset should not change the ``load_args`` passed by the user."""
+        load_args = {"auth": ["john", "doe"], "timeout": [1, 2]}
+        APIDataset(url=TEST_URL, method=TEST_METHOD, load_args=load_args)
+        assert load_args == {"auth": ["john", "doe"], "timeout": [1, 2]}
+
     @staticmethod
     def _basic_auth(username, password):
         encoded = base64.b64encode(f"{username}:{password}".encode("latin-1"))

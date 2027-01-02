@@ -599,3 +599,25 @@ def test_mixed_grouping_renders_both_branches():
     )
     # Dependency wiring between the two group types
     assert 'tasks["data-engineering"] >> tasks["split-train-evaluate"]' in dag_content
+
+
+@pytest.mark.parametrize("key", ["schedule", "schedule_interval"])
+@pytest.mark.parametrize(
+    "value, expected",
+    [(None, "schedule=None,"), ("@weekly", 'schedule="@weekly",')],
+)
+def test_create_airflow_dag_schedule(key, value, expected, cli_runner, metadata):
+    """Check that a null schedule is rendered as `None` and not as a string."""
+    dag_file = metadata.project_path / "airflow_dags" / "fake_project_dag.py"
+    config_file = Path("conf") / "base" / "airflow.yml"
+    _create_kedro_airflow_yml(config_file, {"default": {key: value}})
+
+    result = cli_runner.invoke(commands, ["airflow", "create"], obj=metadata)
+    config_file.unlink()
+
+    assert result.exit_code == 0, (result.exit_code, result.stdout)
+    dag_code = [
+        line.strip() for line in dag_file.read_text(encoding="utf-8").splitlines()
+    ]
+    assert expected in dag_code
+    dag_file.unlink()

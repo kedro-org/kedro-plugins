@@ -30,7 +30,8 @@ def _run_kedro_node(node_names=None, namespaces=None):
     dag_id="{{ dag_name | safe | slugify }}",
     start_date=datetime({{ start_date | default([2023, 1, 1]) | join(",")}}),
     max_active_runs={{ max_active_runs | default(3) }},
-    schedule="{{ schedule | default(schedule_interval | default('@once')) }}",
+{%- set dag_schedule = schedule | default(schedule_interval | default('@once')) %}
+    schedule={% if dag_schedule is none %}None{% else %}"{{ dag_schedule }}"{% endif %},
     catchup={{ catchup | default(False) }},
     default_args=dict(
         owner="{{ owner | default('airflow') }}",
